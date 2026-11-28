@@ -36,6 +36,12 @@ log.debug(
 // component ever flashes the wrong language. i18next falls back to English
 // internally if detection fails, and this never blocks mounting for long.
 async function boot() {
+  // Dev-server only: make the app browsable outside Tauri (see web-mock.ts).
+  if (import.meta.env.DEV) {
+    const { installWebPreviewMocks } = await import("./preview/web-mock");
+    installWebPreviewMocks();
+  }
+
   try {
     const lng = await initI18n();
     log.info("main", `i18n initialised (language=${lng})`);

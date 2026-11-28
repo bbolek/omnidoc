@@ -19,7 +19,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { platform } from "@tauri-apps/plugin-os";
 import i18n from "../i18n";
-import { APP_MENU, type MenuNode } from "./menuDefinition";
+import { buildAppMenu, type MenuNode } from "./menuDefinition";
 import { commandRegistry } from "../plugins/pluginManager";
 import { toTauriAccelerator } from "./shortcut";
 import { useFileStore } from "../store/fileStore";
@@ -94,7 +94,7 @@ function serializeNodes(
 function serializeMenu(): SerializedMenu {
   const commands = commandRegistry.getAllCommands();
   return {
-    menus: APP_MENU.map((m) => ({
+    menus: buildAppMenu().map((m) => ({
       label: m.label,
       items: serializeNodes(m.items, commands),
     })),

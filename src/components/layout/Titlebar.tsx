@@ -9,9 +9,10 @@ import { getFileName } from "../../utils/fileUtils";
 import { folderColor } from "../../utils/folderColors";
 import { MenuBar } from "./MenuBar";
 
-const win = getCurrentWindow();
-
 export function Titlebar() {
+  // Resolved lazily inside the component: importing this module must stay
+  // side-effect free so non-Tauri previews / tests can evaluate it.
+  const win = getCurrentWindow();
   const { t } = useTranslation("layout");
   const platform = useUiStore((s) => s.platform);
   const claudeDrawerVisible = useUiStore((s) => s.claudeDrawerVisible);
