@@ -1,0 +1,28 @@
+/** Shared, module-agnostic UI words. Keys are prefixed "" and may be
+ * reused by any component. Prefer these over re-defining a word locally. */
+export default {
+  "cancel": "Cancel",
+  "close": "Close",
+  "confirm": "Confirm",
+  "copy": "Copy",
+  "copied": "Copied!",
+  "create": "Create",
+  "delete": "Delete",
+  "done": "Done",
+  "edit": "Edit",
+  "error": "Error",
+  "all": "All",
+  "back": "Back",
+  "filter": "Filter",
+  "loading": "Loading…",
+  "more": "More",
+  "none": "None",
+  "open": "Open",
+  "refresh": "Refresh",
+  "retry": "Retry",
+  "save": "Save",
+  "saving": "Saving…",
+  "search": "Search",
+  "success": "Success",
+  "warning": "Warning",
+};

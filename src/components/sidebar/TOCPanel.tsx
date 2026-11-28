@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { List } from "lucide-react";
 import { extractHeadings } from "../../utils/markdownUtils";
+import { useTranslation } from "@/i18n";
 import type { TocHeading } from "../../types";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function TOCPanel({ content }: Props) {
+  const { t } = useTranslation("sidebarA");
   const [headings, setHeadings] = useState<TocHeading[]>([]);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -69,8 +71,8 @@ export function TOCPanel({ content }: Props) {
         }}
       >
         <List size={28} strokeWidth={1.5} />
-        <span>No headings found</span>
-        <span style={{ fontSize: 11, opacity: 0.7 }}>Open a Markdown file to see its outline</span>
+        <span>{t("noHeadings")}</span>
+        <span style={{ fontSize: 11, opacity: 0.7 }}>{t("openMarkdownForOutline")}</span>
       </div>
     );
   }

@@ -15,7 +15,9 @@ export default defineConfig(async () => ({
   server: {
     port: 1420,
     strictPort: true,
-    host: host || false,
+    // Explicit IPv4 loopback by default so the Tauri webview (which may
+    // resolve `localhost` to 127.0.0.1) always reaches the dev server.
+    host: host || "127.0.0.1",
     hmr: host
       ? {
           protocol: "ws",

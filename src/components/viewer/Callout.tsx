@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 export type CalloutType =
   | "note"
@@ -45,21 +46,22 @@ const ICONS: Record<CalloutType, typeof Info> = {
   abstract: FileText,
 };
 
-const LABELS: Record<CalloutType, string> = {
-  note: "Note",
-  info: "Info",
-  tip: "Tip",
-  success: "Success",
-  check: "Success",
-  important: "Important",
-  warning: "Warning",
-  caution: "Caution",
-  danger: "Danger",
-  error: "Error",
-  question: "Question",
-  quote: "Quote",
-  abstract: "Abstract",
-};
+// Default callout titles, resolved through the viewerB locale at render time.
+const LABEL_KEYS = {
+  note: "callout.note",
+  info: "callout.info",
+  tip: "callout.tip",
+  success: "callout.success",
+  check: "callout.check",
+  important: "callout.important",
+  warning: "callout.warning",
+  caution: "callout.caution",
+  danger: "callout.danger",
+  error: "callout.error",
+  question: "callout.question",
+  quote: "callout.quote",
+  abstract: "callout.abstract",
+} as const satisfies Record<CalloutType, string>;
 
 const TYPE_ALIASES: Record<string, CalloutType> = {
   NOTE: "note",
@@ -197,8 +199,9 @@ interface Props {
 }
 
 export function Callout({ match, children }: Props) {
+  const { t } = useTranslation("viewerB");
   const Icon = ICONS[match.type];
-  const defaultLabel = LABELS[match.type];
+  const defaultLabel = t(LABEL_KEYS[match.type]);
   const title = match.title ?? defaultLabel;
 
   const collapsible = match.foldable !== null;
@@ -236,3 +239,4 @@ export function Callout({ match, children }: Props) {
     </div>
   );
 }
+

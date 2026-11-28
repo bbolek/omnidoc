@@ -1,6 +1,7 @@
 import React from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { FolderOpen, X, Minus, Square, Sparkles } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import { useFileStore } from "../../store/fileStore";
 import { useClaudeStore } from "../../store/claudeStore";
@@ -8,9 +9,11 @@ import { getFileName } from "../../utils/fileUtils";
 import { folderColor } from "../../utils/folderColors";
 import { MenuBar } from "./MenuBar";
 
-const win = getCurrentWindow();
-
 export function Titlebar() {
+  // Resolved lazily inside the component: importing this module must stay
+  // side-effect free so non-Tauri previews / tests can evaluate it.
+  const win = getCurrentWindow();
+  const { t } = useTranslation("layout");
   const platform = useUiStore((s) => s.platform);
   const claudeDrawerVisible = useUiStore((s) => s.claudeDrawerVisible);
   const toggleClaudeDrawer = useUiStore((s) => s.toggleClaudeDrawer);
@@ -80,8 +83,8 @@ export function Titlebar() {
                     type="button"
                     title={
                       disabled
-                        ? `${f.path}\n(Click to enable — tabs from this folder are hidden)`
-                        : `${f.path}\n(Click to disable — hides tabs from this folder)`
+                        ? t("titlebar.clickToEnable", { path: f.path })
+                        : t("titlebar.clickToDisable", { path: f.path })
                     }
                     onClick={() => setFolderDisabled(f.path, !disabled)}
                     style={{
@@ -156,8 +159,8 @@ export function Titlebar() {
           onClick={toggleClaudeDrawer}
           title={
             anyLive
-              ? "Claude — live session tailing (Ctrl+Shift+L)"
-              : "Toggle Claude live drawer (Ctrl+Shift+L)"
+              ? t("claude.liveTailing")
+              : t("claude.toggleDrawer")
           }
         >
           <Sparkles size={13} />
@@ -177,17 +180,17 @@ export function Titlebar() {
         <div className="titlebar-no-drag" style={{ display: "flex", alignItems: "stretch", alignSelf: "stretch" }}>
           <WindowControl
             icon={<Minus size={12} />}
-            title="Minimize"
+            title={t("window.minimize")}
             onClick={() => win.minimize()}
           />
           <WindowControl
             icon={<Square size={12} />}
-            title="Maximize"
+            title={t("window.maximize")}
             onClick={() => win.toggleMaximize()}
           />
           <WindowControl
             icon={<X size={12} />}
-            title="Close"
+            title={t("window.close")}
             onClick={() => win.close()}
             danger
           />

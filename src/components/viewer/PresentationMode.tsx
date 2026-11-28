@@ -14,6 +14,7 @@ import { useUiStore } from "../../store/uiStore";
 import { useFileStore } from "../../store/fileStore";
 import { getFileExtension, getFileType } from "../../utils/fileUtils";
 import { CodeBlock } from "./MarkdownViewer";
+import { useTranslation } from "@/i18n";
 
 /**
  * Split a markdown document into slides using `---` horizontal rules as
@@ -67,8 +68,9 @@ const slideComponents: Components = {
 
 export function PresentationMode() {
   const { presentationVisible, setPresentationVisible } = useUiStore();
+  const { t } = useTranslation("viewerB");
   const { tabs, activeTabId } = useFileStore();
-  const activeTab = tabs.find((t) => t.id === activeTabId);
+  const activeTab = tabs.find((tab) => tab.id === activeTabId);
 
   const isMarkdown =
     activeTab !== undefined &&
@@ -181,7 +183,7 @@ export function PresentationMode() {
     return createPortal(
       <div className="presentation-overlay" onClick={close}>
         <div className="presentation-empty">
-          Open a Markdown file to start a presentation.
+          {t("openMarkdownToPresent")}
         </div>
       </div>,
       document.body
@@ -203,8 +205,8 @@ export function PresentationMode() {
         <button
           className="presentation-exit"
           onClick={close}
-          aria-label="Exit presentation (Esc)"
-          title="Exit presentation (Esc)"
+          aria-label={t("exitPresentation")}
+          title={t("exitPresentation")}
         >
           <X size={18} />
         </button>

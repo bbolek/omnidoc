@@ -9,6 +9,7 @@ import {
   type VttSpeakerGroup,
 } from "../../utils/vttParser";
 import { showToast } from "../ui/Toast";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function VttViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const parsed = useMemo(() => parseVtt(tab.content), [tab.content]);
   const [search, setSearch] = useState("");
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
@@ -39,9 +41,12 @@ export function VttViewer({ tab }: Props) {
     }
     try {
       await navigator.clipboard.writeText(lines.join("\n").trim());
-      showToast({ type: "success", message: "Transcript copied to clipboard" });
+      showToast({
+        type: "success",
+        message: t("transcriptCopied"),
+      });
     } catch {
-      showToast({ type: "error", message: "Failed to copy transcript" });
+      showToast({ type: "error", message: t("copyTranscriptFailed") });
     }
   };
 
@@ -65,11 +70,10 @@ export function VttViewer({ tab }: Props) {
           }}
         >
           <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
-            No cues found in this VTT file
+            {t("noCuesFound")}
           </div>
           <div style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
-            The file loaded but no timed cues could be parsed. The raw contents
-            are shown below for inspection.
+            {t("noCuesBody")}
           </div>
         </div>
         <pre
@@ -124,7 +128,7 @@ export function VttViewer({ tab }: Props) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <MessageSquare size={18} style={{ color: "var(--color-accent)" }} />
             <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
-              Transcript
+              {t("transcript")}
             </h1>
             <span
               style={{
@@ -133,17 +137,16 @@ export function VttViewer({ tab }: Props) {
                 marginLeft: 4,
               }}
             >
-              {parsed.speakers.length} speaker
-              {parsed.speakers.length === 1 ? "" : "s"}
+              {t("speakersCount", { count: parsed.speakers.length })}
               {" · "}
-              {parsed.cues.length} cue{parsed.cues.length === 1 ? "" : "s"}
+              {t("cuesCount", { count: parsed.cues.length })}
               {" · "}
               {formatDuration(parsed.totalDurationMs)}
             </span>
           </div>
           <button
             onClick={copyAll}
-            title="Copy entire transcript"
+            title={t("copyEntireTranscript")}
             style={{
               display: "flex",
               alignItems: "center",
@@ -158,7 +161,7 @@ export function VttViewer({ tab }: Props) {
             }}
           >
             <Copy size={12} />
-            Copy all
+            {t("copyAll")}
           </button>
         </div>
 
@@ -180,7 +183,7 @@ export function VttViewer({ tab }: Props) {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search transcript…"
+              placeholder={t("searchTranscript")}
               style={{
                 flex: 1,
                 border: "none",
@@ -208,7 +211,7 @@ export function VttViewer({ tab }: Props) {
               onChange={(e) => setSpeakerFilter(e.target.value || null)}
               className="vtt-speaker-select"
             >
-              <option value="">All speakers</option>
+              <option value="">{t("allSpeakers")}</option>
               {parsed.speakers.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -228,7 +231,7 @@ export function VttViewer({ tab }: Props) {
             fontSize: 13,
           }}
         >
-          No cues match your filters.
+          {t("noCuesMatchFilters")}
         </div>
       ) : (
         <div className="selectable" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -252,6 +255,7 @@ function SpeakerBlock({
   group: VttSpeakerGroup;
   highlight: string;
 }) {
+  const { t } = useTranslation("viewerA");
   const hue = hashToHue(group.speaker);
   const avatarBg = `hsl(${hue}, 55%, 45%)`;
 
@@ -260,9 +264,9 @@ function SpeakerBlock({
     const body = group.cues.map((c) => c.text).join("\n");
     try {
       await navigator.clipboard.writeText(`${header}\n${body}`);
-      showToast({ type: "success", message: "Copied to clipboard" });
+      showToast({ type: "success", message: t("copiedToClipboard") });
     } catch {
-      showToast({ type: "error", message: "Failed to copy" });
+      showToast({ type: "error", message: t("copyFailed") });
     }
   };
 
@@ -308,7 +312,7 @@ function SpeakerBlock({
           <span style={{ fontSize: 14, fontWeight: 600 }}>{group.speaker}</span>
           <button
             onClick={copyBlock}
-            title="Copy this utterance"
+            title={t("copyThisUtterance")}
             style={{
               fontSize: 11,
               fontFamily: "var(--font-mono, 'Fira Code', monospace)",

@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { X } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import { ClaudePanel } from "../claude/ClaudePanel";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
@@ -13,6 +14,7 @@ import { ErrorBoundary } from "../ui/ErrorBoundary";
  * show/hide animation via Framer Motion; this component is just the chrome.
  */
 export function ClaudeDrawer() {
+  const { t } = useTranslation("layout");
   const width = useUiStore((s) => s.claudeDrawerWidth);
   const setWidth = useUiStore((s) => s.setClaudeDrawerWidth);
   const setVisible = useUiStore((s) => s.setClaudeDrawerVisible);
@@ -55,17 +57,17 @@ export function ClaudeDrawer() {
       <div
         className="claude-drawer-resize"
         onMouseDown={onMouseDown}
-        title="Drag to resize"
+        title={t("drawer.dragToResize")}
       />
 
       <div className="claude-drawer-header">
-        <span className="claude-drawer-title">Claude</span>
+        <span className="claude-drawer-title">{t("drawer.claude")}</span>
         <span style={{ flex: 1 }} />
         <button
           type="button"
           className="claude-drawer-close"
           onClick={() => setVisible(false)}
-          title="Close drawer"
+          title={t("drawer.close")}
         >
           <X size={13} />
         </button>

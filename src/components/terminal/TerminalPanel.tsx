@@ -19,6 +19,7 @@ import { useClaudeStore } from "../../store/claudeStore";
 import { folderColor } from "../../utils/folderColors";
 import { TerminalView } from "./TerminalView";
 import { SessionPicker } from "../claude/SessionPicker";
+import { useTranslation } from "@/i18n";
 
 /**
  * Bottom-panel container for the integrated terminal.
@@ -82,6 +83,7 @@ function TerminalPaneContent({
   isOnlyPane: boolean;
   isLastPane: boolean;
 }) {
+  const { t } = useTranslation("terminal");
   // useShallow: zustand v5 compares snapshots with Object.is, and
   // `.filter(...)` returns a new array every call — without shallow equality
   // React throws #185 "Maximum update depth exceeded" on mount.
@@ -159,7 +161,7 @@ function TerminalPaneContent({
       folderForNewTerminal(),
       claudeBinary ?? null,
       pane.id,
-      "new claude"
+      t("newClaude")
     );
   };
 
@@ -174,20 +176,20 @@ function TerminalPaneContent({
         <div className="terminal-tabs-left">
           {terminals.length === 0 ? (
             <span className="terminal-empty-hint">
-              <TerminalSquare size={13} /> No terminals
+              <TerminalSquare size={13} /> {t("noTerminals")}
             </span>
           ) : (
-            terminals.map((t) => {
-              const folder = t.folderPath
-                ? folders.find((f) => f.path === t.folderPath)
+            terminals.map((term) => {
+              const folder = term.folderPath
+                ? folders.find((f) => f.path === term.folderPath)
                 : undefined;
               const color = folder ? folderColor(folder.colorIndex) : null;
-              const isActive = t.id === pane.activeTerminalId;
+              const isActive = term.id === pane.activeTerminalId;
               return (
                 <div
-                  key={t.id}
+                  key={term.id}
                   className={`terminal-tab${isActive ? " active" : ""}`}
-                  onClick={() => setActive(t.id)}
+                  onClick={() => setActive(term.id)}
                   style={
                     color
                       ? {
@@ -196,17 +198,17 @@ function TerminalPaneContent({
                         }
                       : undefined
                   }
-                  title={t.folderPath ?? "no folder"}
+                  title={term.folderPath ?? t("noFolder")}
                 >
                   <TerminalSquare size={12} />
-                  <span className="terminal-tab-name">{t.name}</span>
+                  <span className="terminal-tab-name">{term.name}</span>
                   <button
                     className="terminal-tab-close"
                     onClick={(e) => {
                       e.stopPropagation();
-                      removeTerminal(t.id);
+                      removeTerminal(term.id);
                     }}
-                    aria-label="Close terminal"
+                    aria-label={t("closeTerminal")}
                   >
                     <X size={11} />
                   </button>
@@ -230,14 +232,14 @@ function TerminalPaneContent({
           <button
             className="terminal-action-btn"
             onClick={handleNewTerminal}
-            title="New Terminal"
+            title={t("newTerminal")}
           >
             <Plus size={13} />
           </button>
           <button
             className="terminal-action-btn"
             onClick={handleSplit}
-            title="Split Terminal"
+            title={t("splitTerminal")}
           >
             <SplitSquareHorizontal size={13} />
           </button>
@@ -245,7 +247,7 @@ function TerminalPaneContent({
             <button
               className="terminal-action-btn"
               onClick={() => closePane(pane.id)}
-              title="Close Pane"
+              title={t("closePane")}
             >
               <X size={13} />
             </button>
@@ -254,7 +256,7 @@ function TerminalPaneContent({
             <button
               className="terminal-action-btn"
               onClick={() => setPanelVisible(false)}
-              title="Hide Terminal Panel"
+              title={t("hideTerminalPanel")}
             >
               <ChevronDown size={13} />
             </button>

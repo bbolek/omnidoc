@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Tab } from "../../types";
 import { useUiStore } from "../../store/uiStore";
+import { useTranslation } from "@/i18n";
 
 interface Props {
   tab: Tab;
@@ -23,6 +24,7 @@ const HORIZONTAL_PADDING = 64;
  * which mounts an interactive slide list into our container.
  */
 export function PptxViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const hostRef = useRef<HTMLDivElement | null>(null);
   const slidesRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -130,12 +132,12 @@ export function PptxViewer({ tab }: Props) {
     >
       {loading && (
         <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-          Loading presentation…
+          {t("loadingPresentation")}
         </div>
       )}
       {error && (
         <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-          Failed to open presentation: {error}
+          {t("failedToOpenPresentation", { error })}
         </div>
       )}
       {/* Sized wrapper reserves the post-scale footprint so scroll height

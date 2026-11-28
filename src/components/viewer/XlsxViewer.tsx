@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Tab } from "../../types";
 import { useUiStore } from "../../store/uiStore";
+import { useTranslation } from "@/i18n";
 
 interface Props {
   tab: Tab;
@@ -21,6 +22,7 @@ interface SheetHtml {
  * workbook. A tab strip lets the user switch between sheets.
  */
 export function XlsxViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const [sheets, setSheets] = useState<SheetHtml[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -83,7 +85,7 @@ export function XlsxViewer({ tab }: Props) {
   if (loading) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        Loading workbook…
+        {t("loadingWorkbook")}
       </div>
     );
   }
@@ -91,7 +93,7 @@ export function XlsxViewer({ tab }: Props) {
   if (error) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-        Failed to open workbook: {error}
+        {t("failedToOpenWorkbook", { error })}
       </div>
     );
   }
@@ -99,7 +101,7 @@ export function XlsxViewer({ tab }: Props) {
   if (sheets.length === 0) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        Workbook contains no sheets.
+        {t("noSheets")}
       </div>
     );
   }

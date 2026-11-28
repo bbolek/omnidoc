@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { useThemeStore } from "../../store/themeStore";
 import { getAllThemes } from "../../themes";
+import { useTranslation } from "@/i18n";
 
 type JsonValue =
   | string
@@ -63,6 +64,7 @@ function JsonPrimitive({ value, colors }: { value: string | number | boolean | n
 }
 
 function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
+  const { t } = useTranslation("viewerA");
   const colors = useColors();
   const isArray = Array.isArray(value);
   const isObject = value !== null && typeof value === "object" && !isArray;
@@ -80,8 +82,8 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
   const closeBracket = isArray ? "]" : "}";
   const comma = isLast ? "" : ",";
   const countLabel = isArray
-    ? `${entries.length} ${entries.length === 1 ? "item" : "items"}`
-    : `${entries.length} ${entries.length === 1 ? "key" : "keys"}`;
+    ? t("itemsCount", { count: entries.length })
+    : t("keysCount", { count: entries.length });
 
   const keyEl = keyName !== undefined && (
     <span>
@@ -117,7 +119,7 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
         <button
           className="jt-toggle"
           onClick={() => setExpanded(true)}
-          title="Expand"
+          title={t("expand")}
         >
           <ChevronRight size={10} className="jt-chevron" />
           <span style={{ color: colors.bracket }}>{openBracket}</span>
@@ -136,7 +138,7 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
         <button
           className="jt-toggle"
           onClick={() => setExpanded(false)}
-          title="Collapse"
+          title={t("collapse")}
         >
           <ChevronDown size={10} className="jt-chevron" />
           <span style={{ color: colors.bracket }}>{openBracket}</span>

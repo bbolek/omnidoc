@@ -1,5 +1,6 @@
 import { Activity, Sparkles, Bot, Pause, AlertTriangle } from "lucide-react";
 import type { SessionActivity } from "../../store/claudeStore";
+import { useTranslation } from "@/i18n";
 import { formatDuration, relTime } from "./relTime";
 import { useNow } from "./useNow";
 
@@ -10,6 +11,7 @@ import { useNow } from "./useNow";
  * though the matching message card may still be seconds away from flushing.
  */
 export function LiveTicker({ activity }: { activity: SessionActivity }) {
+  const { t } = useTranslation("claude");
   const now = useNow();
   const hasActivity = activity.lastEventAt > 0;
   const activeSubs = Object.values(activity.activeSubagents);
@@ -26,30 +28,39 @@ export function LiveTicker({ activity }: { activity: SessionActivity }) {
   if (activity.status === "error") {
     icon = <AlertTriangle size={11} />;
     tone = "error";
-    head = "stopped with error";
+    head = t("stoppedWithError");
   } else if (activity.currentTool) {
     icon = <Sparkles size={11} />;
     tone = "running";
-    head = `running ${activity.currentTool.name}`;
+    head = t("runningTool", { tool: activity.currentTool.name });
     const since = now - activity.currentTool.startedAt;
-    detail = `for ${formatDuration(since)}`;
+    detail = t("forDuration", { duration: formatDuration(since) });
   } else if (subCount > 0) {
     icon = <Bot size={11} />;
     tone = "subagent";
-    head = subCount === 1
-      ? `sub-agent ${activeSubs[0].subagentType ?? "running"}`
-      : `${subCount} sub-agents running`;
+    head =
+      subCount === 1
+        ? t("subAgentOne", {
+            type: activeSubs[0].subagentType ?? t("running"),
+          })
+        : t("subAgentsRunning", { count: subCount });
     const tool = activeSubs.find((s) => s.currentTool)?.currentTool;
-    if (tool) detail = `· ${tool.name} for ${formatDuration(now - tool.startedAt)}`;
+    if (tool)
+      detail = `· ${tool.name} ${t("forDuration", {
+        duration: formatDuration(now - tool.startedAt),
+      })}`;
   } else if (activity.status === "running") {
     icon = <Sparkles size={11} />;
     tone = "running";
-    head = activity.lastEventLabel || "thinking";
+    head = activity.lastEventLabel || t("thinking");
   } else if (activity.status === "idle" || activity.status === "stopped") {
     icon = <Pause size={11} />;
     tone = "idle";
-    head = "idle";
-    if (activity.lastStopAt) detail = `last reply ${relTime(activity.lastStopAt, now)}`;
+    head = t("idle");
+    if (activity.lastStopAt)
+      detail = t("lastReply", {
+        time: relTime(activity.lastStopAt, now, t),
+      });
   } else if (activity.lastEventLabel) {
     head = activity.lastEventLabel;
   }
@@ -62,7 +73,7 @@ export function LiveTicker({ activity }: { activity: SessionActivity }) {
       {subCount > 0 && tone !== "subagent" && (
         <span
           className="claude-live-ticker-sub-badge"
-          title={`${subCount} sub-agent(s) active`}
+          title={t("subAgentsActiveTitle", { count: subCount })}
         >
           <Bot size={9} /> {subCount}
         </span>
@@ -71,7 +82,7 @@ export function LiveTicker({ activity }: { activity: SessionActivity }) {
         className="claude-live-ticker-rel"
         title={new Date(activity.lastEventAt).toLocaleString()}
       >
-        {relTime(activity.lastEventAt, now)}
+        {relTime(activity.lastEventAt, now, t)}
       </span>
     </div>
   );

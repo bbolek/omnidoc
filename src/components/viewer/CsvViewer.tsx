@@ -3,6 +3,7 @@ import Papa from "papaparse";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { ModeToggle } from "./ModeToggle";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -14,6 +15,7 @@ const MODES = ["table", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function CsvViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -89,19 +91,26 @@ export function CsvViewer({ tab }: Props) {
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
         {mode === "table" && !error && (
           <span>
-            {sortedRows.length} rows · {headers.length} columns
+            {t("rowsColumns", {
+              rows: sortedRows.length,
+              columns: headers.length,
+            })}
           </span>
         )}
         {mode === "edit" && tab.isDirty && (
-          <span style={{ color: "var(--color-accent)" }}>• unsaved</span>
+          <span style={{ color: "var(--color-accent)" }}>
+            {t("unsaved")}
+          </span>
         )}
         {error && mode === "table" && (
-          <span style={{ color: "#cf222e" }}>CSV parse error: {error}</span>
+          <span style={{ color: "#cf222e" }}>
+            {t("csvParseError", { error })}
+          </span>
         )}
         {mode === "table" && totalPages > 1 && (
           <>
             <span style={{ marginLeft: "auto" }}>
-              Page {page + 1} / {totalPages}
+              {t("pageOf", { page: page + 1, totalPages })}
             </span>
             <button
               disabled={page === 0}
@@ -125,7 +134,7 @@ export function CsvViewer({ tab }: Props) {
         <PlainTextEditor tab={tab} showToolbar showLineNumbers monospace />
       ) : error ? (
         <div style={{ padding: 24, color: "#cf222e", fontSize: 13 }}>
-          CSV parse error: {error}
+          {t("csvParseError", { error })}
         </div>
       ) : (
         <div className="selectable fade-in" style={{ flex: 1, overflow: "auto" }}>

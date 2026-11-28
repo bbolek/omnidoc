@@ -17,6 +17,7 @@ import { Callout, extractCalloutFromChildren } from "./Callout";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { ModeToggle } from "./ModeToggle";
 import type { Tab } from "../../types";
+import { useTranslation } from "@/i18n";
 import "katex/dist/katex.min.css";
 
 interface Props {
@@ -123,6 +124,7 @@ function makeHeadingComponent(level: 1 | 2 | 3 | 4 | 5 | 6) {
     node: _node,
     ...props
   }: React.HTMLAttributes<HTMLHeadingElement> & { node?: unknown }) {
+    const { t } = useTranslation("viewerB");
     const text = String(children ?? "");
     const slug = slugify(text);
     const foldCtx = useContext(FoldContext);
@@ -141,8 +143,8 @@ function makeHeadingComponent(level: 1 | 2 | 3 | 4 | 5 | 6) {
           <button
             type="button"
             className={`heading-fold-btn${isFolded ? " folded" : ""}`}
-            aria-label={isFolded ? "Expand section" : "Collapse section"}
-            title={isFolded ? "Expand (Ctrl+Click: all)" : "Collapse (Ctrl+Click: all)"}
+            aria-label={isFolded ? t("expandSection") : t("collapseSection")}
+            title={isFolded ? t("expandAll") : t("collapseAll")}
             onClick={handleFoldClick}
             tabIndex={-1}
           >
@@ -207,6 +209,7 @@ export const components: Components = {
 export function MarkdownViewer({ tab }: Props) {
   const { themeName } = useThemeStore();
   const { setPresentationVisible } = useUiStore();
+  const { t } = useTranslation("viewerB");
   const [mode, setMode] = useState<ViewMode>("preview");
   const [sourceHtml, setSourceHtml] = useState("");
   const [foldedSlugs, setFoldedSlugs] = useState<Set<string>>(new Set());
@@ -319,10 +322,10 @@ export function MarkdownViewer({ tab }: Props) {
           type="button"
           className="present-toggle-btn"
           onClick={() => setPresentationVisible(true)}
-          title="Present (Ctrl+Shift+P)"
+          title={t("presentTitle")}
         >
           <Play size={12} />
-          Present
+          {t("present")}
         </button>
       </div>
 

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import { Titlebar } from "./Titlebar";
 import { ActivityBar } from "./ActivityBar";
@@ -9,6 +10,7 @@ import { ClaudeDrawer } from "./ClaudeDrawer";
 import "../claude/claude.css";
 
 export function AppShell() {
+  const { t } = useTranslation("layout");
   const { sidebarPosition, sidebarVisible, sidebarWidth, zenMode } = useUiStore();
   const claudeDrawerVisible = useUiStore((s) => s.claudeDrawerVisible);
   const claudeDrawerWidth = useUiStore((s) => s.claudeDrawerWidth);
@@ -95,7 +97,7 @@ export function AppShell() {
       <StatusBar />
 
       {zenMode && (
-        <div className="zen-exit-hint">Press Esc or Ctrl+Shift+Z to exit Zen Mode</div>
+        <div className="zen-exit-hint">{t("zen.exitHint")}</div>
       )}
     </div>
   );

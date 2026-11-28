@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { invoke } from "@tauri-apps/api/core";
+import i18n from "../i18n";
 import { pluginManager } from "../plugins/pluginManager";
 import { showToast } from "../components/ui/Toast";
 import { log } from "../utils/logger";
@@ -91,7 +92,7 @@ export const usePluginStore = create<PluginState>()(
           const { open } = await import("@tauri-apps/plugin-shell");
           await open(dir);
         } catch (err) {
-          showToast({ message: "Could not open plugins folder", type: "error" });
+          showToast({ message: i18n.t("couldNotOpenFolder"), type: "error" });
         }
       },
     }),

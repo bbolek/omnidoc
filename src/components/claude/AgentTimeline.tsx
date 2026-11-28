@@ -7,6 +7,7 @@ import {
   type AgentLane,
   type LaneModel,
 } from "./agentLanes";
+import { useTranslation } from "@/i18n";
 import { formatDuration, relTime } from "./relTime";
 import { useNow } from "./useNow";
 
@@ -32,6 +33,7 @@ export function AgentTimeline({
   selectedLaneId: string | null;
   onSelectLane: (id: string | null) => void;
 }) {
+  const { t } = useTranslation("claude");
   const now = useNow();
   const rowMap = useMemo(() => assignLaneRows(model), [model]);
   const rowCount = Math.max(1, ...Array.from(rowMap.values()).map((r) => r + 1));
@@ -53,20 +55,28 @@ export function AgentTimeline({
     <div className="claude-lanes">
       <div className="claude-lanes-head">
         <span className="claude-lanes-title">
-          <Zap size={11} /> agents
+          <Zap size={11} /> {t("agents")}
         </span>
         <span className="claude-lanes-meta">
           {hasSub ? (
             <>
-              {subLanes.length} sub-agent{subLanes.length === 1 ? "" : "s"}
+              {t(
+                subLanes.length === 1
+                  ? "subAgentCountOne"
+                  : "subAgentCountMany",
+                { count: subLanes.length },
+              )}
               {model.maxConcurrentSub > 1 && (
-                <span className="claude-lanes-concurrent" title="Max concurrent sub-agents">
-                  · up to {model.maxConcurrentSub} at once
+                <span
+                  className="claude-lanes-concurrent"
+                  title={t("maxConcurrentSubAgents")}
+                >
+                  · {t("upToAtOnce", { count: model.maxConcurrentSub })}
                 </span>
               )}
             </>
           ) : (
-            <span className="claude-lanes-empty">no sub-agents yet</span>
+            <span className="claude-lanes-empty">{t("noSubAgentsYet")}</span>
           )}
         </span>
         {selectedLaneId && (
@@ -74,9 +84,9 @@ export function AgentTimeline({
             type="button"
             className="claude-lanes-clear"
             onClick={() => onSelectLane(null)}
-            title="Clear lane filter"
+            title={t("clearLaneFilter")}
           >
-            <X size={10} /> clear filter
+            <X size={10} /> {t("clearFilter")}
           </button>
         )}
       </div>
@@ -139,6 +149,7 @@ function LaneBar({
   selected: boolean;
   onClick: () => void;
 }) {
+  const { t } = useTranslation("claude");
   const style: CSSProperties = {
     gridRow: row + 1,
     left: `${left}%`,
@@ -150,12 +161,13 @@ function LaneBar({
     lane.startedAt && lane.endedAt
       ? formatDuration(lane.endedAt - lane.startedAt)
       : "";
+  const msgCount = t("msgs", { count: lane.entryIdxs.length });
   const title =
     lane.kind === "main"
-      ? `main agent · ${lane.entryIdxs.length} msgs${dur ? ` · ${dur}` : ""}`
+      ? `${t("mainAgent")} · ${msgCount}${dur ? ` · ${dur}` : ""}`
       : `${lane.label}${
           lane.description ? `: ${lane.description}` : ""
-        } · ${lane.entryIdxs.length} msgs${dur ? ` · ${dur}` : ""}`;
+        } · ${msgCount}${dur ? ` · ${dur}` : ""}`;
 
   return (
     <button
@@ -173,7 +185,7 @@ function LaneBar({
         ) : (
           <Bot size={9} />
         )}
-        <span>{lane.kind === "main" ? "main" : lane.label}</span>
+        <span>{lane.kind === "main" ? t("mainLabel") : lane.label}</span>
       </span>
     </button>
   );
@@ -192,6 +204,7 @@ function LaneLegend({
   onSelectLane: (id: string | null) => void;
   nowMs: number;
 }) {
+  const { t } = useTranslation("claude");
   // Show each lane as a color-coded chip. Order = main first, then sub-agents
   // by start time. Chip displays: color dot, name, msg count, live pulse +
   // currently-running tool name, elapsed time. Clicking = filter.
@@ -230,7 +243,7 @@ function LaneLegend({
             }
             title={
               lane.kind === "main"
-                ? `Solo-view the main agent`
+                ? t("soloViewMainAgent")
                 : `${lane.label}${
                     lane.description ? ` — ${lane.description}` : ""
                   }`
@@ -243,14 +256,17 @@ function LaneLegend({
               <Bot size={10} />
             )}
             <span className="claude-lane-chip-name">
-              {lane.kind === "main" ? "main" : lane.label}
+              {lane.kind === "main" ? t("mainLabel") : lane.label}
             </span>
             {lane.kind !== "main" && lane.description && (
               <span className="claude-lane-chip-desc">{lane.description}</span>
             )}
             <span className="claude-lane-chip-count">{lane.entryIdxs.length}</span>
             {currentTool && (
-              <span className="claude-lane-chip-tool" title={`Running ${currentTool.name}`}>
+              <span
+                className="claude-lane-chip-tool"
+                title={t("runningToolTitle", { tool: currentTool.name })}
+              >
                 <Zap size={9} /> {currentTool.name}
               </span>
             )}
@@ -262,7 +278,7 @@ function LaneLegend({
                 className="claude-lane-chip-rel"
                 title={new Date(lastT).toLocaleString()}
               >
-                {relTime(lastT, nowMs)}
+                {relTime(lastT, nowMs, t)}
               </span>
             ) : null}
             {selected && <Filter size={9} className="claude-lane-chip-filter" />}
@@ -272,3 +288,5 @@ function LaneLegend({
     </div>
   );
 }
+
+

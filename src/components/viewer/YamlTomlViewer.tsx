@@ -7,6 +7,7 @@ import { getShikiTheme } from "../../themes";
 import { highlight } from "../../utils/shikiUtils";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
 import { ModeToggle } from "./ModeToggle";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -18,6 +19,7 @@ type ViewMode = "tree" | "source" | "edit";
 const MODES: readonly ViewMode[] = ["tree", "source", "edit"];
 
 export function YamlTomlViewer({ tab, format }: Props) {
+  const { t } = useTranslation("viewerA");
   const { themeName } = useThemeStore();
   const [html, setHtml] = useState("");
   const [parsed, setParsed] = useState<unknown>(null);
@@ -77,7 +79,9 @@ export function YamlTomlViewer({ tab, format }: Props) {
         </span>
 
         {mode === "edit" && tab.isDirty && (
-          <span style={{ fontSize: 12, color: "var(--color-accent)" }}>• unsaved</span>
+          <span style={{ fontSize: 12, color: "var(--color-accent)" }}>
+            {t("unsaved")}
+          </span>
         )}
 
         {error && mode !== "edit" && (
@@ -92,7 +96,7 @@ export function YamlTomlViewer({ tab, format }: Props) {
               fontSize: 12,
             }}
           >
-            Parse error: {error}
+            {t("parseError", { error })}
           </div>
         )}
       </div>
@@ -115,7 +119,9 @@ export function YamlTomlViewer({ tab, format }: Props) {
               </div>
             ) : (
               <div style={{ color: "var(--color-text-muted)", fontSize: 13 }}>
-                {error ? "Cannot render tree — parse error above." : "Empty document."}
+                {error
+                  ? t("cannotRenderTree")
+                  : t("emptyDocument")}
               </div>
             )
           ) : html ? (

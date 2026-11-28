@@ -6,6 +6,7 @@ import { useUiStore } from "../../store/uiStore";
 import { useFileStore } from "../../store/fileStore";
 import { FileIcon } from "../ui/FileIcon";
 import type { FileEntry, FileInfo } from "../../types";
+import { useTranslation } from "@/i18n";
 
 interface QuickOpenItem {
   path: string;
@@ -98,6 +99,7 @@ function toQuickOpenItem(entry: FileEntry, rootFolder?: string | null): QuickOpe
 }
 
 export function QuickOpen() {
+  const { t } = useTranslation("search");
   const { quickOpenVisible, setQuickOpenVisible } = useUiStore();
   const { recentFiles, openFolder, openFile } = useFileStore();
 
@@ -275,7 +277,7 @@ export function QuickOpen() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKey}
-                placeholder="Open file…"
+                placeholder={t("openFile")}
                 style={{
                   flex: 1,
                   background: "none",
@@ -287,7 +289,7 @@ export function QuickOpen() {
                 }}
               />
               {isSearching && (
-                <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>Searching…</span>
+                <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{t("searching")}</span>
               )}
             </div>
 
@@ -305,7 +307,7 @@ export function QuickOpen() {
                     textAlign: "center",
                   }}
                 >
-                  {query ? "No matching files" : "No recent files"}
+                  {query ? t("noMatchingFiles") : t("noRecentFiles")}
                 </div>
               )}
               {items.map((item, idx) => (
@@ -368,9 +370,9 @@ export function QuickOpen() {
                 color: "var(--color-text-muted)",
               }}
             >
-              <span>↑↓ navigate</span>
-              <span>↵ open</span>
-              <span>Esc close</span>
+              <span>{t("navigateHint")}</span>
+              <span>{t("openHint")}</span>
+              <span>{t("closeHint")}</span>
             </div>
           </motion.div>
         </>

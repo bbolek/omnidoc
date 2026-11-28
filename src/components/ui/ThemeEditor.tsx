@@ -1,99 +1,102 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Download, Upload, Plus, Trash2, Check, Copy } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useThemeStore } from "../../store/themeStore";
 import { BUILTIN_THEMES, getTheme } from "../../themes";
 import { showToast } from "./Toast";
 import type { ThemeDefinition } from "../../types";
 
 // ── Token groups shown in the editor ──────────────────────────────────────────
-const TOKEN_GROUPS: Array<{ label: string; tokens: Array<{ key: string; label: string }> }> = [
+// Labels live in the i18n catalogs (`ui.themeEditor.group.*` /
+// `ui.themeEditor.token.*`) and are resolved at render time.
+const TOKEN_GROUPS = [
   {
-    label: "Background",
+    groupKey: "themeEditor.group.background",
     tokens: [
-      { key: "--color-bg", label: "Main background" },
-      { key: "--color-bg-subtle", label: "Subtle background" },
-      { key: "--color-bg-inset", label: "Inset / code block" },
-      { key: "--color-bg-overlay", label: "Overlay (menus, modals)" },
+      { cssKey: "--color-bg", tokenKey: "themeEditor.token.mainBackground" },
+      { cssKey: "--color-bg-subtle", tokenKey: "themeEditor.token.subtleBackground" },
+      { cssKey: "--color-bg-inset", tokenKey: "themeEditor.token.insetCodeBlock" },
+      { cssKey: "--color-bg-overlay", tokenKey: "themeEditor.token.overlay" },
     ],
   },
   {
-    label: "Text",
+    groupKey: "themeEditor.group.text",
     tokens: [
-      { key: "--color-text", label: "Primary text" },
-      { key: "--color-text-secondary", label: "Secondary text" },
-      { key: "--color-text-muted", label: "Muted / placeholder" },
+      { cssKey: "--color-text", tokenKey: "themeEditor.token.primaryText" },
+      { cssKey: "--color-text-secondary", tokenKey: "themeEditor.token.secondaryText" },
+      { cssKey: "--color-text-muted", tokenKey: "themeEditor.token.mutedPlaceholder" },
     ],
   },
   {
-    label: "Border",
+    groupKey: "themeEditor.group.border",
     tokens: [
-      { key: "--color-border", label: "Primary border" },
-      { key: "--color-border-muted", label: "Subtle border" },
+      { cssKey: "--color-border", tokenKey: "themeEditor.token.primaryBorder" },
+      { cssKey: "--color-border-muted", tokenKey: "themeEditor.token.subtleBorder" },
     ],
   },
   {
-    label: "Accent",
+    groupKey: "themeEditor.group.accent",
     tokens: [
-      { key: "--color-accent", label: "Accent / links" },
-      { key: "--color-accent-hover", label: "Accent hover" },
-      { key: "--color-accent-fg", label: "Text on accent" },
-      { key: "--color-accent-subtle", label: "Subtle accent background" },
+      { cssKey: "--color-accent", tokenKey: "themeEditor.token.accentLinks" },
+      { cssKey: "--color-accent-hover", tokenKey: "themeEditor.token.accentHover" },
+      { cssKey: "--color-accent-fg", tokenKey: "themeEditor.token.textOnAccent" },
+      { cssKey: "--color-accent-subtle", tokenKey: "themeEditor.token.subtleAccentBg" },
     ],
   },
   {
-    label: "Sidebar",
+    groupKey: "themeEditor.group.sidebar",
     tokens: [
-      { key: "--color-sidebar-bg", label: "Sidebar background" },
-      { key: "--color-sidebar-border", label: "Sidebar border" },
-      { key: "--color-sidebar-hover", label: "Item hover" },
-      { key: "--color-sidebar-active", label: "Active item background" },
-      { key: "--color-sidebar-active-text", label: "Active item text" },
+      { cssKey: "--color-sidebar-bg", tokenKey: "themeEditor.token.sidebarBg" },
+      { cssKey: "--color-sidebar-border", tokenKey: "themeEditor.token.sidebarBorder" },
+      { cssKey: "--color-sidebar-hover", tokenKey: "themeEditor.token.itemHover" },
+      { cssKey: "--color-sidebar-active", tokenKey: "themeEditor.token.activeItemBg" },
+      { cssKey: "--color-sidebar-active-text", tokenKey: "themeEditor.token.activeItemText" },
     ],
   },
   {
-    label: "Tab Bar",
+    groupKey: "themeEditor.group.tabBar",
     tokens: [
-      { key: "--color-tab-bg", label: "Tab bar background" },
-      { key: "--color-tab-active", label: "Active tab" },
-      { key: "--color-tab-hover", label: "Tab hover" },
-      { key: "--color-tab-border", label: "Tab border" },
+      { cssKey: "--color-tab-bg", tokenKey: "themeEditor.token.tabBarBg" },
+      { cssKey: "--color-tab-active", tokenKey: "themeEditor.token.activeTab" },
+      { cssKey: "--color-tab-hover", tokenKey: "themeEditor.token.tabHover" },
+      { cssKey: "--color-tab-border", tokenKey: "themeEditor.token.tabBorder" },
     ],
   },
   {
-    label: "Titlebar",
+    groupKey: "themeEditor.group.titlebar",
     tokens: [
-      { key: "--color-titlebar-bg", label: "Titlebar background" },
-      { key: "--color-titlebar-text", label: "Titlebar text" },
-      { key: "--color-titlebar-border", label: "Titlebar border" },
+      { cssKey: "--color-titlebar-bg", tokenKey: "themeEditor.token.titlebarBg" },
+      { cssKey: "--color-titlebar-text", tokenKey: "themeEditor.token.titlebarText" },
+      { cssKey: "--color-titlebar-border", tokenKey: "themeEditor.token.titlebarBorder" },
     ],
   },
   {
-    label: "Status Bar",
+    groupKey: "themeEditor.group.statusBar",
     tokens: [
-      { key: "--color-status-bg", label: "Status bar background" },
-      { key: "--color-status-text", label: "Status bar text" },
+      { cssKey: "--color-status-bg", tokenKey: "themeEditor.token.statusBarBg" },
+      { cssKey: "--color-status-text", tokenKey: "themeEditor.token.statusBarText" },
     ],
   },
   {
-    label: "Syntax",
+    groupKey: "themeEditor.group.syntax",
     tokens: [
-      { key: "--color-syntax-bg", label: "Code block background" },
-      { key: "--color-activity-bg", label: "Activity bar background" },
-      { key: "--color-activity-icon", label: "Activity icon" },
-      { key: "--color-activity-icon-active", label: "Active activity icon" },
+      { cssKey: "--color-syntax-bg", tokenKey: "themeEditor.token.codeBlockBg" },
+      { cssKey: "--color-activity-bg", tokenKey: "themeEditor.token.activityBarBg" },
+      { cssKey: "--color-activity-icon", tokenKey: "themeEditor.token.activityIcon" },
+      { cssKey: "--color-activity-icon-active", tokenKey: "themeEditor.token.activeActivityIcon" },
     ],
   },
   {
-    label: "Search & Misc",
+    groupKey: "themeEditor.group.searchMisc",
     tokens: [
-      { key: "--color-search-match", label: "Search match highlight" },
-      { key: "--color-search-match-current", label: "Current search match" },
-      { key: "--color-scrollbar", label: "Scrollbar thumb" },
+      { cssKey: "--color-search-match", tokenKey: "themeEditor.token.searchMatch" },
+      { cssKey: "--color-search-match-current", tokenKey: "themeEditor.token.currentSearchMatch" },
+      { cssKey: "--color-scrollbar", tokenKey: "themeEditor.token.scrollbarThumb" },
     ],
   },
-];
+] as const;
 
 const SHIKI_THEMES = [
   "github-light", "github-dark", "dracula", "nord", "tokyo-night",
@@ -234,12 +237,29 @@ interface Props {
 }
 
 export function ThemeEditor({ editingTheme, onClose }: Props) {
+  const { t } = useTranslation("ui");
   const { saveUserTheme, deleteUserTheme, setTheme, themeName } = useThemeStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Localised token groups, resolved once per language.
+  const groups = useMemo(
+    () =>
+      TOKEN_GROUPS.map((g) => ({
+        key: g.groupKey,
+        label: t(g.groupKey),
+        tokens: g.tokens.map((tok) => ({
+          cssKey: tok.cssKey,
+          label: t(tok.tokenKey),
+        })),
+      })),
+    [t],
+  );
+
   // Initialise from editing theme or copy from current
   const baseTheme = editingTheme ?? getTheme(themeName);
-  const [label, setLabel] = useState(editingTheme?.label ?? `My Theme`);
+  const [label, setLabel] = useState(
+    editingTheme?.label ?? t("themeEditor.placeholder"),
+  );
   const [scheme, setScheme] = useState<"light" | "dark">(
     editingTheme?.scheme ?? baseTheme.scheme
   );
@@ -251,7 +271,9 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
     ...(editingTheme?.tokens ?? {}),
   });
   const [saving, setSaving] = useState(false);
-  const [activeGroup, setActiveGroup] = useState(TOKEN_GROUPS[0].label);
+  // Group identity is the (literal) group key; store it as plain string so
+  // any group can be selected without narrowing to the first one's type.
+  const [activeGroup, setActiveGroup] = useState<string>(TOKEN_GROUPS[0].groupKey);
 
   const derivedName = editingTheme?.name ?? `user-${slugify(label || "theme")}-${Date.now()}`;
 
@@ -261,7 +283,7 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
 
   const handleSave = async () => {
     if (!label.trim()) {
-      showToast({ message: "Please enter a theme name", type: "error" });
+      showToast({ message: t("themeEditor.nameRequired"), type: "error" });
       return;
     }
     setSaving(true);
@@ -276,10 +298,10 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
       };
       await saveUserTheme(theme);
       setTheme(theme.name);
-      showToast({ message: `Theme "${label}" saved`, type: "success" });
+      showToast({ message: t("themeEditor.saved", { name: label }), type: "success" });
       onClose();
     } catch (err) {
-      showToast({ message: `Failed to save theme: ${err}`, type: "error" });
+      showToast({ message: t("themeEditor.saveFailed", { error: String(err) }), type: "error" });
     } finally {
       setSaving(false);
     }
@@ -288,7 +310,7 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
   const handleDelete = async () => {
     if (!editingTheme) return;
     await deleteUserTheme(editingTheme.name);
-    showToast({ message: `Theme "${editingTheme.label}" deleted`, type: "info" });
+    showToast({ message: t("themeEditor.deleted", { name: editingTheme.label }), type: "info" });
     onClose();
   };
 
@@ -314,16 +336,16 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
         if (imported.label) setLabel(imported.label);
         if (imported.scheme) setScheme(imported.scheme);
         if (imported.shikiTheme) setShikiTheme(imported.shikiTheme);
-        showToast({ message: "Theme imported successfully", type: "success" });
+        showToast({ message: t("themeEditor.imported"), type: "success" });
       } catch {
-        showToast({ message: "Invalid theme JSON file", type: "error" });
+        showToast({ message: t("themeEditor.invalidJson"), type: "error" });
       }
     };
     reader.readAsText(file);
     e.target.value = "";
   };
 
-  const currentGroup = TOKEN_GROUPS.find((g) => g.label === activeGroup)!;
+  const currentGroup = groups.find((g) => g.key === activeGroup) ?? groups[0];
 
   return createPortal(
     <motion.div
@@ -383,25 +405,25 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
         >
           <div style={{ flex: 1 }}>
             <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--color-text)" }}>
-              {editingTheme ? "Edit Theme" : "Create Theme"}
+              {editingTheme ? t("themeEditor.editTheme") : t("themeEditor.createTheme")}
             </h2>
             <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--color-text-muted)" }}>
-              {editingTheme ? "Modify token values below" : "Customize colors to create your own theme"}
+              {editingTheme ? t("themeEditor.modifyTokens") : t("themeEditor.customizeColors")}
             </p>
           </div>
 
           {/* Import / Export */}
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} style={{ display: "none" }} />
-          <IconButton title="Import JSON" onClick={() => fileInputRef.current?.click()}>
+          <IconButton title={t("themeEditor.importJson")} onClick={() => fileInputRef.current?.click()}>
             <Upload size={14} />
           </IconButton>
-          <IconButton title="Export JSON" onClick={handleExport}>
+          <IconButton title={t("themeEditor.exportJson")} onClick={handleExport}>
             <Download size={14} />
           </IconButton>
 
           {/* Delete (editing only) */}
           {editingTheme && (
-            <IconButton title="Delete theme" danger onClick={handleDelete}>
+            <IconButton title={t("themeEditor.deleteTheme")} danger onClick={handleDelete}>
               <Trash2 size={14} />
             </IconButton>
           )}
@@ -438,17 +460,17 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
           >
             {/* Metadata */}
             <div style={{ padding: "14px 14px 10px" }}>
-              <Label>Theme name</Label>
+              <Label>{t("themeEditor.themeName")}</Label>
               <input
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                placeholder="My Theme"
+                placeholder={t("themeEditor.placeholder")}
                 style={inputStyle}
                 onFocus={(e) => (e.currentTarget.style.borderColor = "var(--color-accent)")}
                 onBlur={(e) => (e.currentTarget.style.borderColor = "var(--color-border)")}
               />
 
-              <Label style={{ marginTop: 10 }}>Color scheme</Label>
+              <Label style={{ marginTop: 10 }}>{t("themeEditor.colorScheme")}</Label>
               <div style={{ display: "flex", gap: 6 }}>
                 {(["light", "dark"] as const).map((s) => (
                   <button
@@ -472,12 +494,12 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
                     }}
                   >
                     {scheme === s && <Check size={11} />}
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                    {t(s === "light" ? "themeEditor.schemeLight" : "themeEditor.schemeDark")}
                   </button>
                 ))}
               </div>
 
-              <Label style={{ marginTop: 10 }}>Syntax highlighting</Label>
+              <Label style={{ marginTop: 10 }}>{t("themeEditor.syntaxHighlighting")}</Label>
               <select
                 value={shikiTheme}
                 onChange={(e) => setShikiTheme(e.target.value)}
@@ -488,7 +510,7 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
                 ))}
               </select>
 
-              <Label style={{ marginTop: 10 }}>Start from</Label>
+              <Label style={{ marginTop: 10 }}>{t("themeEditor.startFrom")}</Label>
               <select
                 onChange={(e) => {
                   const base = BUILTIN_THEMES.find((t) => t.name === e.target.value);
@@ -497,7 +519,7 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
                 defaultValue=""
                 style={{ ...inputStyle, cursor: "pointer" }}
               >
-                <option value="" disabled>Copy a base theme…</option>
+                <option value="" disabled>{t("themeEditor.copyBaseTheme")}</option>
                 {BUILTIN_THEMES.map((t) => (
                   <option key={t.name} value={t.name}>{t.label}</option>
                 ))}
@@ -514,20 +536,20 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
               }}
             >
               <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--color-text-muted)", padding: "4px 6px 8px" }}>
-                Token groups
+                {t("themeEditor.tokenGroups")}
               </div>
-              {TOKEN_GROUPS.map((group) => (
+              {groups.map((group) => (
                 <button
-                  key={group.label}
-                  onClick={() => setActiveGroup(group.label)}
+                  key={group.key}
+                  onClick={() => setActiveGroup(group.key)}
                   style={{
                     width: "100%",
                     textAlign: "left",
                     padding: "6px 8px",
                     borderRadius: "var(--radius-sm)",
                     border: "none",
-                    background: activeGroup === group.label ? "var(--color-accent-subtle)" : "none",
-                    color: activeGroup === group.label ? "var(--color-accent)" : "var(--color-text-secondary)",
+                    background: activeGroup === group.key ? "var(--color-accent-subtle)" : "none",
+                    color: activeGroup === group.key ? "var(--color-accent)" : "var(--color-text-secondary)",
                     cursor: "pointer",
                     fontSize: 13,
                     fontFamily: "Inter, sans-serif",
@@ -555,14 +577,14 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
                 marginBottom: 12,
               }}
             >
-              {activeGroup} tokens
+              {t("themeEditor.groupTokens", { group: currentGroup.label })}
             </div>
-            {currentGroup.tokens.map((t) => (
+            {currentGroup.tokens.map((tok) => (
               <TokenRow
-                key={t.key}
-                tokenKey={t.key}
-                label={t.label}
-                value={tokens[t.key] ?? "#888888"}
+                key={tok.cssKey}
+                tokenKey={tok.cssKey}
+                label={tok.label}
+                value={tokens[tok.cssKey] ?? "#888888"}
                 onChange={handleTokenChange}
               />
             ))}
@@ -582,7 +604,7 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
           }}
         >
           <button onClick={onClose} style={cancelBtnStyle}>
-            Cancel
+            {t("themeEditor.cancel")}
           </button>
           <button
             onClick={handleSave}
@@ -604,7 +626,11 @@ export function ThemeEditor({ editingTheme, onClose }: Props) {
             }}
           >
             <Check size={14} />
-            {saving ? "Saving…" : editingTheme ? "Update theme" : "Save theme"}
+            {saving
+              ? t("themeEditor.saving")
+              : editingTheme
+                ? t("themeEditor.updateTheme")
+                : t("themeEditor.saveTheme")}
           </button>
         </div>
       </motion.div>
@@ -702,3 +728,6 @@ const cancelBtnStyle: React.CSSProperties = {
   color: "var(--color-text-secondary)",
   fontFamily: "Inter, sans-serif",
 };
+
+
+

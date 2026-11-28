@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { Tab } from "../../types";
 import { useUiStore } from "../../store/uiStore";
+import { useTranslation } from "@/i18n";
 import {
   formatFileSize,
   getFileExtension,
@@ -24,6 +25,7 @@ type FitMode = "actual" | "fit";
  * by dragging when it overflows the viewport.
  */
 export function ImageViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -139,7 +141,7 @@ export function ImageViewer({ tab }: Props) {
   if (loading && !url) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        Loading image…
+        {t("loadingImage")}
       </div>
     );
   }
@@ -147,7 +149,7 @@ export function ImageViewer({ tab }: Props) {
   if (error) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-        Failed to open image: {error}
+        {t("failedToOpenImage", { error })}
       </div>
     );
   }
@@ -195,7 +197,11 @@ export function ImageViewer({ tab }: Props) {
       >
         <button
           onClick={() => setFitMode((m) => (m === "fit" ? "actual" : "fit"))}
-          title={fitMode === "fit" ? "Show at actual size" : "Fit to window"}
+          title={
+            fitMode === "fit"
+              ? t("showActualSize")
+              : t("fitToWindow")
+          }
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -212,11 +218,11 @@ export function ImageViewer({ tab }: Props) {
         >
           {fitMode === "fit" ? (
             <>
-              <Maximize2 size={12} /> Actual size
+              <Maximize2 size={12} /> {t("actualSize")}
             </>
           ) : (
             <>
-              <Minimize2 size={12} /> Fit
+              <Minimize2 size={12} /> {t("fit")}
             </>
           )}
         </button>
@@ -247,7 +253,9 @@ export function ImageViewer({ tab }: Props) {
             </span>
           )}
           {byteSize != null && <span>{formatFileSize(byteSize)}</span>}
-          <span style={{ textTransform: "uppercase" }}>{ext || "image"}</span>
+          <span style={{ textTransform: "uppercase" }}>
+            {ext || t("imageFallback")}
+          </span>
         </span>
       </div>
 

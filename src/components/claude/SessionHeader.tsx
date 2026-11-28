@@ -9,6 +9,7 @@ import {
   Circle,
 } from "lucide-react";
 import type { SessionMeta } from "../../store/claudeStore";
+import { useTranslation } from "@/i18n";
 
 /**
  * Title row for the active session. Shows the AI-generated title (falling
@@ -22,17 +23,22 @@ export function SessionHeader({
   meta: SessionMeta | null;
   live: boolean;
 }) {
+  const { t } = useTranslation("claude");
   const [copied, setCopied] = useState(false);
 
   if (!meta) {
     return (
       <div className="claude-session-header empty">
-        <span className="claude-session-title-empty">No session selected</span>
+        <span className="claude-session-title-empty">
+          {t("noSessionSelected")}
+        </span>
       </div>
     );
   }
 
-  const title = meta.ai_title ?? `Session ${meta.session_id.slice(0, 8)}`;
+  const title =
+    meta.ai_title ??
+    t("sessionFallback", { id: meta.session_id.slice(0, 8) });
   const copy = async () => {
     try {
       await writeClipboardText(meta.session_id);
@@ -51,14 +57,17 @@ export function SessionHeader({
         </span>
         <span className="claude-session-spacer" />
         {live ? (
-          <span className="claude-session-live" title="Live-tailing transcript">
+          <span
+            className="claude-session-live"
+            title={t("liveTailingTranscript")}
+          >
             <Radio size={11} />
-            <span>live</span>
+            <span>{t("live")}</span>
           </span>
         ) : (
-          <span className="claude-session-idle" title="Not tailing">
+          <span className="claude-session-idle" title={t("notTailing")}>
             <Circle size={9} />
-            <span>idle</span>
+            <span>{t("idle")}</span>
           </span>
         )}
       </div>
@@ -70,13 +79,19 @@ export function SessionHeader({
           </span>
         )}
         {meta.git_branch && (
-          <span className="claude-session-chip" title={`branch: ${meta.git_branch}`}>
+          <span
+            className="claude-session-chip"
+            title={t("branch", { branch: meta.git_branch })}
+          >
             <GitBranch size={10} />
             <span>{meta.git_branch}</span>
           </span>
         )}
         {meta.version && (
-          <span className="claude-session-chip" title={`Claude Code ${meta.version}`}>
+          <span
+            className="claude-session-chip"
+            title={t("claudeCodeVersion", { version: meta.version })}
+          >
             v{meta.version}
           </span>
         )}
@@ -85,7 +100,7 @@ export function SessionHeader({
           type="button"
           className="claude-session-copy"
           onClick={copy}
-          title={`Copy session id: ${meta.session_id}`}
+          title={t("copySessionId", { id: meta.session_id })}
         >
           {copied ? <CheckCheck size={11} /> : <Copy size={11} />}
           <span className="claude-session-id">{meta.session_id.slice(0, 8)}</span>

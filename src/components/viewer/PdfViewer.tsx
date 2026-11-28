@@ -8,6 +8,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { Tab } from "../../types";
 import { useUiStore } from "../../store/uiStore";
+import { useTranslation } from "@/i18n";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -21,6 +22,7 @@ const PAGE_GAP = 16;
 const CONTAINER_PADDING = 24;
 
 export function PdfViewer({ tab }: Props) {
+  const { t } = useTranslation("viewerA");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
   // Serialized render queue: pdf.js produces corrupt/squashed output when many
@@ -201,7 +203,7 @@ export function PdfViewer({ tab }: Props) {
         <button
           onClick={goPrev}
           disabled={!pdf || currentPage <= 1}
-          title="Previous page"
+          title={t("previousPage")}
           style={toolbarButtonStyle(false)}
         >
           <ChevronLeft size={14} />
@@ -227,14 +229,14 @@ export function PdfViewer({ tab }: Props) {
               color: "var(--color-text)",
               fontSize: 12,
             }}
-            aria-label="Page number"
+            aria-label={t("pageNumber")}
           />
           <span>/ {numPages || "—"}</span>
         </div>
         <button
           onClick={goNext}
           disabled={!pdf || currentPage >= numPages}
-          title="Next page"
+          title={t("nextPage")}
           style={toolbarButtonStyle(false)}
         >
           <ChevronRight size={14} />
@@ -245,11 +247,11 @@ export function PdfViewer({ tab }: Props) {
         <button
           onClick={fitWidth}
           disabled={!pdf}
-          title="Fit to width"
+          title={t("fitToWidth")}
           style={toolbarButtonStyle(fitMode === "width")}
         >
           <Maximize2 size={12} />
-          Fit width
+          {t("fitWidth")}
         </button>
       </div>
 
@@ -277,12 +279,12 @@ export function PdfViewer({ tab }: Props) {
       >
         {loading && (
           <div style={{ color: "var(--color-text-muted)", padding: 24, fontSize: 13 }}>
-            Loading PDF…
+            {t("loadingPdf")}
           </div>
         )}
         {error && (
           <div style={{ color: "var(--color-danger, #cf222e)", padding: 24, fontSize: 13 }}>
-            Failed to open PDF: {error}
+            {t("failedToOpenPdf", { error })}
           </div>
         )}
         {pdf &&

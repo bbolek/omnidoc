@@ -1,4 +1,5 @@
 import { FolderTree, List, Clock, Search, FileCode2, Hash, GitBranch, ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import type { SidebarPanel, SidebarPosition } from "../../types";
 
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function ActivityBar({ position }: Props) {
+  const { t } = useTranslation("layout");
   const {
     activeSidebarPanel,
     setActiveSidebarPanel,
@@ -17,13 +19,13 @@ export function ActivityBar({ position }: Props) {
   } = useUiStore();
 
   const builtinPanels: { id: SidebarPanel; icon: React.ReactNode; title: string }[] = [
-    { id: "tree", icon: <FolderTree size={18} />, title: "File Explorer" },
-    { id: "toc", icon: <List size={18} />, title: "Table of Contents" },
-    { id: "recent", icon: <Clock size={18} />, title: "Recent Files" },
-    { id: "search", icon: <Search size={18} />, title: "Search (Ctrl+Shift+F)" },
-    { id: "git", icon: <GitBranch size={18} />, title: "Git" },
-    { id: "frontmatter", icon: <FileCode2 size={18} />, title: "Frontmatter" },
-    { id: "tags", icon: <Hash size={18} />, title: "Tags" },
+    { id: "tree", icon: <FolderTree size={18} />, title: t("activity.fileExplorer") },
+    { id: "toc", icon: <List size={18} />, title: t("activity.tableOfContents") },
+    { id: "recent", icon: <Clock size={18} />, title: t("activity.recentFiles") },
+    { id: "search", icon: <Search size={18} />, title: t("activity.search") },
+    { id: "git", icon: <GitBranch size={18} />, title: t("activity.git") },
+    { id: "frontmatter", icon: <FileCode2 size={18} />, title: t("activity.frontmatter") },
+    { id: "tags", icon: <Hash size={18} />, title: t("activity.tags") },
   ];
 
   const handlePanelClick = (id: SidebarPanel) => {
@@ -54,7 +56,7 @@ export function ActivityBar({ position }: Props) {
       <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingBottom: 4 }}>
         <button
           className="activity-btn"
-          title={`Move sidebar to ${sidebarPosition === "left" ? "right" : "left"}`}
+          title={sidebarPosition === "left" ? t("activity.moveToRight") : t("activity.moveToLeft")}
           onClick={() => setSidebarPosition(sidebarPosition === "left" ? "right" : "left")}
         >
           {sidebarPosition === "left" ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}

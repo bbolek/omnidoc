@@ -9,8 +9,9 @@ import {
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { ChevronRight } from "lucide-react";
+import i18n from "../../i18n";
 import { commandRegistry } from "../../plugins/pluginManager";
-import { APP_MENU, type MenuNode, type MenuTree } from "../../commands/menuDefinition";
+import { buildAppMenu, type MenuNode, type MenuTree } from "../../commands/menuDefinition";
 import { formatForDisplay } from "../../commands/shortcut";
 import { useFileStore } from "../../store/fileStore";
 import { getFileName } from "../../utils/fileUtils";
@@ -44,6 +45,8 @@ function resolveItems(
 ): ResolvedItem[] {
   const byId = new Map(commands.map((c) => [c.id, c]));
   const out: ResolvedItem[] = [];
+  // Resolve user-facing strings once per resolution pass.
+  const noRecentLabel = i18n.t("noRecentFiles");
 
   for (const node of nodes) {
     if (node.kind === "separator") {
@@ -72,7 +75,7 @@ function resolveItems(
         out.push({
           kind: "command",
           id: "__noRecents",
-          label: "No recent files",
+          label: noRecentLabel,
           enabled: false,
           onClick: () => {},
         });
@@ -108,6 +111,9 @@ export function MenuBar() {
   const commands = useCommands();
   // Subscribe so the menu re-resolves when recents change.
   const recentFiles = useFileStore((s) => s.recentFiles);
+  // Build the tree lazily: labels are translated at render time, so this must
+  // not run at module scope (i18next is initialised in main.tsx's boot).
+  const menus = useMemo(() => buildAppMenu(), []);
 
   /** Index of the open top-level menu, or null if all closed. */
   const [openIdx, setOpenIdx] = useState<number | null>(null);
@@ -119,7 +125,7 @@ export function MenuBar() {
 
   // Resolve every menu's items once per registry/recents change.
   const resolved = useMemo(
-    () => APP_MENU.map((m) => resolveItems(m.items, commands)),
+    () => menus.map((m) => resolveItems(m.items, commands)),
     // `resolveItems` reads `useFileStore.getState().recentFiles` directly when
     // expanding the recents dynamic source, so the subscribed value below is
     // intentionally part of the dep list even though it isn't referenced.
@@ -152,7 +158,7 @@ export function MenuBar() {
       // Alt+<letter>: activate top-level menu by mnemonic.
       if (e.altKey && e.key.length === 1) {
         const upper = e.key.toUpperCase();
-        const idx = APP_MENU.findIndex((m) => m.mnemonic === upper);
+        const idx = menus.findIndex((m) => m.mnemonic === upper);
         if (idx >= 0) {
           e.preventDefault();
           open(idx);
@@ -165,10 +171,10 @@ export function MenuBar() {
           close();
         } else if (e.key === "ArrowLeft") {
           e.preventDefault();
-          setOpenIdx((i) => (i === null ? null : (i - 1 + APP_MENU.length) % APP_MENU.length));
+          setOpenIdx((i) => (i === null ? null : (i - 1 + menus.length) % menus.length));
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
-          setOpenIdx((i) => (i === null ? null : (i + 1) % APP_MENU.length));
+          setOpenIdx((i) => (i === null ? null : (i + 1) % menus.length));
         }
       }
     };
@@ -202,7 +208,7 @@ export function MenuBar() {
       role="menubar"
       style={{ display: "flex", alignItems: "center", height: "100%" }}
     >
-      {APP_MENU.map((menu, idx) => (
+      {menus.map((menu, idx) => (
         <MenuTrigger
           key={menu.label}
           menu={menu}

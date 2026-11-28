@@ -2,6 +2,7 @@ import { Gauge } from "lucide-react";
 import type { LogEntry } from "../../store/claudeStore";
 import type { ClaudeUsage } from "../../utils/claudeCost";
 import { formatTokens } from "../../utils/claudeCost";
+import { useTranslation } from "@/i18n";
 
 /**
  * Live reconstruction of Claude Code's `/context` summary from the JSONL
@@ -17,6 +18,7 @@ import { formatTokens } from "../../utils/claudeCost";
  * that'll roll forward into the next turn's context.
  */
 export function ContextMeter({ entries }: { entries: LogEntry[] }) {
+  const { t } = useTranslation("claude");
   const snap = latestContextSnapshot(entries);
   if (!snap) return null;
 
@@ -28,25 +30,28 @@ export function ContextMeter({ entries }: { entries: LogEntry[] }) {
 
   // "/context" mirror: input (new) vs cached (read+write) vs output.
   const parts: Array<[string, number, string]> = [
-    ["input", snap.input, "#388bfd"],
-    ["cached", snap.cacheRead + snap.cacheWrite, "#1f883d"],
-    ["output", snap.output, "#8250df"],
+    [t("contextInput"), snap.input, "#388bfd"],
+    [t("contextCached"), snap.cacheRead + snap.cacheWrite, "#1f883d"],
+    [t("contextOutput"), snap.output, "#8250df"],
   ];
   const sum = used || 1;
 
   return (
-    <div className={`claude-context tone-${tone}`} title="Context window usage (/context)">
+    <div
+      className={`claude-context tone-${tone}`}
+      title={t("contextWindowUsage")}
+    >
       <div className="claude-context-top">
         <Gauge size={11} style={{ color: "var(--color-text-muted)" }} />
-        <span className="claude-context-label">context</span>
+        <span className="claude-context-label">{t("context")}</span>
         <span className="claude-context-used">
           {formatTokens(used)}
           <span className="claude-context-limit"> / {formatTokens(limit)}</span>
         </span>
         <span className="claude-context-pct">{pct.toFixed(0)}%</span>
         <span className="claude-context-spacer" />
-        <span className="claude-context-free" title="Free space left in window">
-          {formatTokens(free)} free
+        <span className="claude-context-free" title={t("freeSpaceLeft")}>
+          {formatTokens(free)} {t("free")}
         </span>
       </div>
       <div className="claude-context-bar">

@@ -15,6 +15,7 @@ import type { LogEntry } from "../../store/claudeStore";
 import { ToolUseChip } from "./ToolUseChip";
 import { relTime } from "./relTime";
 import { useNow } from "./useNow";
+import { useTranslation } from "@/i18n";
 import { useThemeStore } from "../../store/themeStore";
 import { getShikiTheme } from "../../themes";
 import { highlight } from "../../utils/shikiUtils";
@@ -240,6 +241,7 @@ export function MessageCard({
   sidechainAccent,
   showThinking = false,
 }: Props) {
+  const { t } = useTranslation("claude");
   const role = entry.message?.role ?? (entry.type === "user" ? "user" : entry.type === "assistant" ? "assistant" : "system");
   const model = entry.message?.model;
   const ts = entry.timestamp ? new Date(entry.timestamp) : null;
@@ -282,7 +284,7 @@ export function MessageCard({
           <RoleIcon size={12} />
         </div>
         <span className="claude-msg-role">
-          {isSidechain ? "sub-agent" : role}
+          {isSidechain ? t("subAgent") : role}
         </span>
         {model && isAssistant && (
           <span className="claude-msg-model" title={model}>{shortModel(model)}</span>
@@ -294,7 +296,9 @@ export function MessageCard({
             title={`${ts.toLocaleString()} · ${ts.toISOString()}`}
             dateTime={ts.toISOString()}
           >
-            <span className="claude-msg-time-rel">{relTime(ts.getTime(), now)}</span>
+            <span className="claude-msg-time-rel">
+              {relTime(ts.getTime(), now, t)}
+            </span>
             <span className="claude-msg-time-abs">
               {ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </span>
@@ -303,7 +307,7 @@ export function MessageCard({
       </div>
       <div className="claude-msg-body">
         {blocks.length === 0 && (
-          <span className="claude-msg-empty">(no content)</span>
+          <span className="claude-msg-empty">{t("noContent")}</span>
         )}
         {blocks.map((b, i) => (
           <Block key={i} block={b} toolResults={toolResults} showThinking={showThinking} />
@@ -329,6 +333,7 @@ function Block({
   toolResults: ToolResultMap;
   showThinking: boolean;
 }) {
+  const { t } = useTranslation("claude");
   switch (block.type) {
     case "text": {
       const text = (block as TextBlock).text ?? "";
@@ -354,7 +359,11 @@ function Block({
       return <ToolResultView content={tr.content} isError={!!tr.is_error} />;
     }
     case "image":
-      return <div className="claude-inline-chip"><em>(image)</em></div>;
+      return (
+        <div className="claude-inline-chip">
+          <em>{t("imagePlaceholder")}</em>
+        </div>
+      );
     default:
       return (
         <div className="claude-inline-chip" title={String((block as { type: string }).type)}>
@@ -365,6 +374,7 @@ function Block({
 }
 
 function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: boolean }) {
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(startOpen);
   if (!text.trim()) return null;
   return (
@@ -376,8 +386,10 @@ function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: bool
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         <Brain size={11} />
-        <span>Thinking</span>
-        <span className="claude-thinking-count">{approxWords(text)} words</span>
+        <span>{t("thinkingLabel")}</span>
+        <span className="claude-thinking-count">
+          {t("words", { count: approxWords(text) })}
+        </span>
       </button>
       {open && <div className="claude-thinking-body">{linkifyText(text)}</div>}
     </div>
@@ -385,6 +397,7 @@ function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: bool
 }
 
 function ToolResultView({ content, isError }: { content: unknown; isError: boolean }) {
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(false);
   const preview = renderPreview(content);
   return (
@@ -395,7 +408,7 @@ function ToolResultView({ content, isError }: { content: unknown; isError: boole
         onClick={() => setOpen((o) => !o)}
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-        <span>{isError ? "error" : "result"}</span>
+        <span>{isError ? t("error") : t("result")}</span>
         <span className="claude-tool-result-preview">{shorten(preview, 90)}</span>
       </button>
       {open && (
