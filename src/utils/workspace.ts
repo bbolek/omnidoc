@@ -1,12 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import i18n from "../i18n";
 import { useFileStore } from "../store/fileStore";
 import type { WorkspaceFile } from "../types";
 
 const WORKSPACE_EXT = "omnidoc-workspace.json";
-const DIALOG_FILTERS = [
-  { name: "Omnidoc Workspace", extensions: ["json"] },
-];
 
 /**
  * Prompt the user for a location and write a `.omnidoc-workspace.json` file
@@ -25,7 +23,7 @@ export async function saveWorkspace(): Promise<void> {
     WORKSPACE_EXT;
 
   const target = await save({
-    filters: DIALOG_FILTERS,
+    filters: [{ name: i18n.t("plugins.workspaceDialogName"), extensions: ["json"] }],
     defaultPath: defaultName,
   });
   if (!target) return;
@@ -50,7 +48,9 @@ export async function saveWorkspace(): Promise<void> {
   } catch (err) {
     console.error("Failed to save workspace:", err);
     window.alert(
-      `Failed to save workspace: ${err instanceof Error ? err.message : String(err)}`,
+      i18n.t("plugins.saveWorkspaceFailed", {
+        error: err instanceof Error ? err.message : String(err),
+      }),
     );
   }
 }
@@ -61,7 +61,7 @@ export async function saveWorkspace(): Promise<void> {
  */
 export async function openWorkspace(): Promise<void> {
   const selected = await open({
-    filters: DIALOG_FILTERS,
+    filters: [{ name: i18n.t("plugins.workspaceDialogName"), extensions: ["json"] }],
     multiple: false,
   });
   if (typeof selected !== "string") return;
@@ -70,13 +70,15 @@ export async function openWorkspace(): Promise<void> {
     const raw = await invoke<string>("read_file", { path: selected });
     const parsed = JSON.parse(raw) as WorkspaceFile;
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.folders)) {
-      throw new Error("Not a valid workspace file");
+      throw new Error(i18n.t("plugins.notValidWorkspaceFile"));
     }
     await useFileStore.getState().loadWorkspaceState(parsed);
   } catch (err) {
     console.error("Failed to open workspace:", err);
     window.alert(
-      `Failed to open workspace: ${err instanceof Error ? err.message : String(err)}`,
+      i18n.t("plugins.openWorkspaceFailed", {
+        error: err instanceof Error ? err.message : String(err),
+      }),
     );
   }
 }

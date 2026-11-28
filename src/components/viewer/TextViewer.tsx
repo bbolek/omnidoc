@@ -3,6 +3,7 @@ import { WrapText } from "lucide-react";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
 import { ModeToggle } from "./ModeToggle";
 import { useTabScrollMemory } from "../../hooks/useTabScrollMemory";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -13,6 +14,7 @@ const MODES = ["view", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function TextViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const [wrap, setWrap] = useState(true);
   const [mode, setMode] = useState<Mode>("view");
   const editing = mode === "edit";
@@ -36,16 +38,18 @@ export function TextViewer({ tab }: Props) {
           flexShrink: 0,
         }}
       >
-        <span>{lines.length} lines</span>
+        <span>{t("viewerA.linesCount", { count: lines.length })}</span>
         {editing && tab.isDirty && (
-          <span style={{ color: "var(--color-accent)" }}>• unsaved</span>
+          <span style={{ color: "var(--color-accent)" }}>
+            {t("viewerA.unsaved")}
+          </span>
         )}
         <div style={{ flex: 1 }} />
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
         {!editing && (
           <button
             onClick={() => setWrap((w) => !w)}
-            title="Toggle word wrap"
+            title={t("viewerA.toggleWordWrap")}
             style={{
               background: wrap ? "var(--color-accent-subtle)" : "none",
               border: "none",
@@ -61,7 +65,7 @@ export function TextViewer({ tab }: Props) {
             }}
           >
             <WrapText size={12} />
-            Wrap
+            {t("viewerA.wrap")}
           </button>
         )}
       </div>

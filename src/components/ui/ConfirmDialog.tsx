@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
+import i18n from "../../i18n";
 
 interface Props {
   title: string;
@@ -23,7 +24,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel = i18n.t("common.cancel"),
   extraLabel,
   danger,
   onConfirm,

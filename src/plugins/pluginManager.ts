@@ -6,6 +6,7 @@ import type {
   PluginAPI,
 } from "./api";
 import type { ThemeDefinition } from "../types";
+import i18n from "../i18n";
 import { registerSingleUserTheme } from "../themes";
 import { showToast } from "../components/ui/Toast";
 import { log } from "../utils/logger";
@@ -104,7 +105,10 @@ class PluginManager {
     } catch (err) {
       log.error("pluginManager.executeCommand", `handler error for "${id}"`, err);
       showToast({
-        message: `Command "${cmd.label}" failed: ${err instanceof Error ? err.message : String(err)}`,
+        message: i18n.t("plugins.commandFailed", {
+          label: cmd.label,
+          error: err instanceof Error ? err.message : String(err),
+        }),
         type: "error",
       });
     }
@@ -163,7 +167,7 @@ class PluginManager {
       );
     } catch (err) {
       log.error("pluginManager.loadPlugin", `id=${pluginId} threw during execution`, err);
-      showToast({ message: `Plugin "${pluginId}" failed to load`, type: "error" });
+      showToast({ message: i18n.t("plugins.pluginLoadFailed", { id: pluginId }), type: "error" });
     }
 
     this.notify();
@@ -234,7 +238,11 @@ class PluginManager {
         (c) => c.pluginId === "core" && c.shortcut === shortcut,
       );
       if (taken) {
-        const msg = `Plugin "${pluginId}" tried to bind ${shortcut}, already taken by "${taken.label}"`;
+        const msg = i18n.t("plugins.shortcutTaken", {
+          id: pluginId,
+          shortcut,
+          label: taken.label,
+        });
         console.warn(`[commands] ${msg}`);
         showToast({ message: msg, type: "warning" });
         shortcut = undefined;

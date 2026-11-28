@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle } from "lucide-react";
+import i18n from "../../i18n";
 import { log } from "../../utils/logger";
 
 interface Props {
@@ -104,7 +105,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
           <div style={{ color: "var(--color-text)", fontWeight: 600 }}>
-            {this.props.label} failed to render
+            {i18n.t("ui.errorBoundary.failedToRender", { label: this.props.label })}
           </div>
           <div
             style={{
@@ -130,7 +131,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               cursor: "pointer",
             }}
           >
-            Retry
+            {i18n.t("common.retry")}
           </button>
         </div>
       </div>

@@ -8,6 +8,8 @@
  * sync with the registry without any manual mirroring.
  */
 
+import i18n from "../i18n";
+
 export type MenuNode =
   /** A registry command. Label / shortcut / `when` are resolved at render time. */
   | { kind: "command"; id: string }
@@ -29,9 +31,11 @@ export interface MenuTree {
   items: MenuNode[];
 }
 
+const t = (key: string) => i18n.t(key);
+
 export const APP_MENU: MenuTree[] = [
   {
-    label: "File",
+    label: t("commands.category.file"),
     mnemonic: "F",
     items: [
       { kind: "command", id: "file.openFile" },
@@ -40,7 +44,7 @@ export const APP_MENU: MenuTree[] = [
       { kind: "separator" },
       {
         kind: "submenu",
-        label: "Open Recent",
+        label: t("menu.openRecent"),
         items: [{ kind: "dynamic", source: "recentFiles" }],
       },
       { kind: "separator" },
@@ -54,7 +58,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: "Edit",
+    label: t("commands.category.edit"),
     mnemonic: "E",
     items: [
       { kind: "command", id: "edit.find" },
@@ -67,7 +71,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: "View",
+    label: t("commands.category.view"),
     mnemonic: "V",
     items: [
       { kind: "command", id: "view.toggleSidebar" },
@@ -84,7 +88,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: "Go",
+    label: t("commands.category.go"),
     mnemonic: "G",
     items: [
       { kind: "command", id: "go.nextTab" },
@@ -95,7 +99,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: "Help",
+    label: t("commands.category.help"),
     mnemonic: "H",
     items: [{ kind: "command", id: "help.shortcuts" }],
   },

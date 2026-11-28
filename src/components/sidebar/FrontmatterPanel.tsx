@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Tag, Calendar, Check, X } from "lucide-react";
 import yaml from "js-yaml";
 import { useFileStore } from "../../store/fileStore";
+import { useTranslation } from "@/i18n";
 
 interface Props {
   tabId: string | null;
@@ -119,6 +120,7 @@ function stringifyScalar(value: unknown): string {
 }
 
 function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
 
   // Tags — rendered as pills
@@ -166,7 +168,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             disabled={readOnly}
             onClick={() => setEditing(true)}
             style={valueButtonStyle(readOnly)}
-            title={readOnly ? display : "Click to edit"}
+            title={readOnly ? display : t("sidebarA.clickToEdit")}
           >
             {display || <span style={mutedText}>—</span>}
           </button>
@@ -233,9 +235,9 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             textTransform: "uppercase",
             cursor: readOnly ? "default" : "pointer",
           }}
-          title={readOnly ? "" : "Click to mark published"}
+          title={readOnly ? "" : t("sidebarA.clickToMarkPublished")}
         >
-          Draft
+          {t("sidebarA.draft")}
         </button>
       </Row>
     );
@@ -260,7 +262,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             disabled={readOnly}
             onClick={() => setEditing(true)}
             style={valueButtonStyle(readOnly)}
-            title={readOnly ? display : "Click to edit"}
+            title={readOnly ? display : t("sidebarA.clickToEdit")}
           >
             {display}
           </button>
@@ -288,7 +290,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             alignItems: "center",
             gap: 3,
           }}
-          title={readOnly ? "" : "Click to toggle"}
+          title={readOnly ? "" : t("sidebarA.clickToToggle")}
         >
           {value ? <Check size={10} /> : <X size={10} />}
           {value ? "true" : "false"}
@@ -315,7 +317,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
           disabled={readOnly}
           onClick={() => setEditing(true)}
           style={valueButtonStyle(readOnly)}
-          title={readOnly ? display : "Click to edit"}
+          title={readOnly ? display : t("sidebarA.clickToEdit")}
         >
           {display || <span style={mutedText}>—</span>}
         </button>
@@ -415,6 +417,7 @@ function coerceScalar(raw: string, originalKey: string): unknown {
 // ─── Main panel ───────────────────────────────────────────────────────────────
 
 export function FrontmatterPanel({ tabId, content }: Props) {
+  const { t } = useTranslation();
   const { updateTabContent, saveTabContent } = useFileStore();
   const { data, body, hasFrontmatter } = useMemo(() => parseFrontmatter(content), [content]);
 
@@ -473,20 +476,20 @@ export function FrontmatterPanel({ tabId, content }: Props) {
 
   if (!tabId) {
     return (
-      <EmptyState message="Open a file to view frontmatter" />
+      <EmptyState message={t("sidebarA.openFileForFrontmatter")} />
     );
   }
 
   if (!hasFrontmatter) {
     return (
-      <EmptyState message="No frontmatter in this file" hint="Add a YAML block fenced by --- at the top" />
+      <EmptyState message={t("sidebarA.noFrontmatter")} hint={t("sidebarA.noFrontmatterHint")} />
     );
   }
 
   const keys = Object.keys(data);
 
   if (keys.length === 0) {
-    return <EmptyState message="Frontmatter block is empty" />;
+    return <EmptyState message={t("sidebarA.emptyFrontmatter")} />;
   }
 
   return (

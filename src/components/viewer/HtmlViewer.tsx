@@ -4,6 +4,7 @@ import { getShikiTheme } from "../../themes";
 import { highlight } from "../../utils/shikiUtils";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
 import { ModeToggle } from "./ModeToggle";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 type ViewMode = "preview" | "source" | "edit";
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function HtmlViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const { themeName } = useThemeStore();
   const [mode, setMode] = useState<ViewMode>("preview");
   const [sourceHtml, setSourceHtml] = useState("");
@@ -44,7 +46,7 @@ export function HtmlViewer({ tab }: Props) {
       >
         {mode === "edit" && tab.isDirty && (
           <span style={{ fontSize: 12, color: "var(--color-accent)", marginRight: "auto" }}>
-            • unsaved
+            {t("viewerA.unsaved")}
           </span>
         )}
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
@@ -57,7 +59,7 @@ export function HtmlViewer({ tab }: Props) {
         <iframe
           srcDoc={tab.content}
           style={{ flex: 1, border: "none", width: "100%", background: "#fff" }}
-          title="HTML Preview"
+          title={t("viewerA.htmlPreview")}
         />
       ) : sourceHtml ? (
         <div className="code-viewer selectable fade-in" style={{ flex: 1, overflowY: "auto" }}>

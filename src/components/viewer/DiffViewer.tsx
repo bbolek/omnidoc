@@ -12,6 +12,7 @@ import {
   type DiffLine,
   type ParsedDiff,
 } from "../../utils/diffParser";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 type Mode = "side" | "unified";
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function DiffViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const { themeName } = useThemeStore();
   const [raw, setRaw] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -73,7 +75,7 @@ export function DiffViewer({ tab }: Props) {
       <div style={{ flex: 1, overflow: "auto" }}>
         {loading && (
           <div style={{ padding: 24, color: "var(--color-text-muted)" }}>
-            Loading diff…
+            {t("viewerA.loadingDiff")}
           </div>
         )}
         {!loading && error && (
@@ -84,8 +86,8 @@ export function DiffViewer({ tab }: Props) {
         {!loading && !error && parsed && parsed.hunks.length === 0 && (
           <div style={{ padding: 24, color: "var(--color-text-muted)" }}>
             {parsed.isBinary
-              ? "Binary file — diff not available."
-              : "No changes."}
+              ? t("viewerA.binaryNoDiff")
+              : t("viewerA.noChanges")}
           </div>
         )}
         {!loading && !error && parsed && parsed.hunks.length > 0 && (
@@ -117,16 +119,17 @@ function DiffToolbar({
   setMode: (m: Mode) => void;
   hunkCount: number;
 }) {
+  const { t } = useTranslation();
   const rev = tab.diff?.revision;
   const revLabel =
     rev?.kind === "workingToIndex"
-      ? "Working → Index"
+      ? t("viewerA.workingToIndex")
       : rev?.kind === "indexToHead"
-        ? "Staged"
+        ? t("viewerA.staged")
         : rev?.kind === "workingToHead"
-          ? "Working → HEAD"
+          ? t("viewerA.workingToHead")
           : rev?.kind === "commit"
-            ? `Commit ${rev.sha.slice(0, 7)}`
+            ? t("viewerA.commitShort", { sha: rev.sha.slice(0, 7) })
             : "";
 
   const jump = (dir: -1 | 1) => {
@@ -167,13 +170,13 @@ function DiffToolbar({
       <div style={{ fontWeight: 600 }}>{tab.diff?.displayName ?? tab.name}</div>
       <div style={{ color: "var(--color-text-muted)" }}>{revLabel}</div>
       <div style={{ color: "var(--color-text-muted)" }}>
-        · {hunkCount} hunk{hunkCount === 1 ? "" : "s"}
+        {t("viewerA.hunksCount", { count: hunkCount })}
       </div>
       <div style={{ flex: 1 }} />
       <button
         type="button"
         className="activity-btn"
-        title="Previous change"
+        title={t("viewerA.prevChange")}
         onClick={() => jump(-1)}
         style={{ padding: 4 }}
       >
@@ -182,7 +185,7 @@ function DiffToolbar({
       <button
         type="button"
         className="activity-btn"
-        title="Next change"
+        title={t("viewerA.nextChange")}
         onClick={() => jump(1)}
         style={{ padding: 4 }}
       >
@@ -192,7 +195,7 @@ function DiffToolbar({
       <button
         type="button"
         className="activity-btn"
-        title="Side-by-side"
+        title={t("viewerA.sideBySide")}
         onClick={() => setMode("side")}
         style={{
           padding: 4,
@@ -204,7 +207,7 @@ function DiffToolbar({
       <button
         type="button"
         className="activity-btn"
-        title="Unified"
+        title={t("viewerA.unified")}
         onClick={() => setMode("unified")}
         style={{
           padding: 4,

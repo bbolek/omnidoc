@@ -6,6 +6,7 @@ import { getLanguageForExtension } from "../../utils/fileUtils";
 import { useTabScrollMemory } from "../../hooks/useTabScrollMemory";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
 import { ModeToggle } from "./ModeToggle";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -17,6 +18,7 @@ const MODES = ["view", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function CodeViewer({ tab, ext }: Props) {
+  const { t } = useTranslation();
   const { themeName } = useThemeStore();
   const [html, setHtml] = useState("");
   const [mode, setMode] = useState<Mode>("view");
@@ -51,7 +53,9 @@ export function CodeViewer({ tab, ext }: Props) {
       >
         <span style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>{lang}</span>
         {editing && tab.isDirty && (
-          <span style={{ color: "var(--color-accent)" }}>• unsaved</span>
+          <span style={{ color: "var(--color-accent)" }}>
+            {t("viewerA.unsaved")}
+          </span>
         )}
         <div style={{ flex: 1 }} />
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />

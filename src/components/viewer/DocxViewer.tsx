@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Tab } from "../../types";
 import { useUiStore } from "../../store/uiStore";
+import { useTranslation } from "@/i18n";
 
 interface Props {
   tab: Tab;
@@ -16,6 +17,7 @@ const CONTAINER_PADDING = 24;
  * into our container.
  */
 export function DocxViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -87,12 +89,12 @@ export function DocxViewer({ tab }: Props) {
       >
         {loading && (
           <div style={{ color: "var(--color-text-muted)", padding: 24, fontSize: 13 }}>
-            Loading document…
+            {t("viewerA.loadingDocument")}
           </div>
         )}
         {error && (
           <div style={{ color: "var(--color-danger, #cf222e)", padding: 24, fontSize: 13 }}>
-            Failed to open document: {error}
+            {t("viewerA.failedToOpenDocument", { error })}
           </div>
         )}
         <div

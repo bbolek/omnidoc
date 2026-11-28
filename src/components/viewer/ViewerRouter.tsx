@@ -20,6 +20,7 @@ import { VttViewer } from "./VttViewer";
 import { DiffViewer } from "./DiffViewer";
 import type { Tab } from "../../types";
 import type { ViewerRegistration } from "../../plugins/api";
+import { useTranslation } from "@/i18n";
 
 // Office viewers are lazy-loaded so their heavy parsing libraries
 // (docx-preview, xlsx, pptx-preview) only ship to users who open these files.
@@ -34,9 +35,10 @@ const PptxViewer = lazy(() =>
 );
 
 function OfficeFallback({ label }: { label: string }) {
+  const { t } = useTranslation();
   return (
     <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-      Loading {label}…
+      {t("viewerB.loadingLabel", { label })}
     </div>
   );
 }
@@ -100,6 +102,7 @@ export function ViewerRouter({ tab }: Props) {
 // ── Built-in routing ───────────────────────────────────────────────────────────
 
 function BuiltinViewer({ tab, ext }: { tab: Tab; ext: string }) {
+  const { t } = useTranslation();
   const fileType = getFileType(ext);
   return (
     <>
@@ -116,17 +119,17 @@ function BuiltinViewer({ tab, ext }: { tab: Tab; ext: string }) {
       {fileType === "video" && <VideoViewer tab={tab} />}
       {fileType === "archive" && <ArchiveViewer tab={tab} />}
       {fileType === "docx" && (
-        <Suspense fallback={<OfficeFallback label="document" />}>
+        <Suspense fallback={<OfficeFallback label={t("viewerB.office.document")} />}>
           <DocxViewer tab={tab} />
         </Suspense>
       )}
       {fileType === "xlsx" && (
-        <Suspense fallback={<OfficeFallback label="workbook" />}>
+        <Suspense fallback={<OfficeFallback label={t("viewerB.office.workbook")} />}>
           <XlsxViewer tab={tab} />
         </Suspense>
       )}
       {fileType === "pptx" && (
-        <Suspense fallback={<OfficeFallback label="presentation" />}>
+        <Suspense fallback={<OfficeFallback label={t("viewerB.office.presentation")} />}>
           <PptxViewer tab={tab} />
         </Suspense>
       )}
@@ -139,6 +142,7 @@ function BuiltinViewer({ tab, ext }: { tab: Tab; ext: string }) {
 // ── Plugin viewer ──────────────────────────────────────────────────────────────
 
 function PluginViewer({ registration, tab }: { registration: ViewerRegistration; tab: Tab }) {
+  const { t } = useTranslation();
   // Component-based plugin viewer (plugin has bundled React)
   if (registration.component) {
     const Component = registration.component as (props: { content: string; filePath: string }) => JSX.Element;
@@ -156,7 +160,7 @@ function PluginViewer({ registration, tab }: { registration: ViewerRegistration;
 
   return (
     <div style={{ padding: 32, color: "var(--color-text-muted)", fontSize: 13 }}>
-      Plugin viewer for <code>{tab.name}</code> provided no render method.
+      {t("viewerB.pluginViewerFor")} <code>{tab.name}</code> {t("viewerB.pluginNoRender")}
     </div>
   );
 }

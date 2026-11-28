@@ -6,6 +6,7 @@ import { platform } from "@tauri-apps/plugin-os";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { emit, listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import i18n, { useTranslation } from "./i18n";
 import { useThemeInit } from "./hooks/useTheme";
 import { useThemeStore } from "./store/themeStore";
 import { usePluginStore } from "./store/pluginStore";
@@ -31,6 +32,7 @@ import { showToast } from "./components/ui/Toast";
 import { log } from "./utils/logger";
 
 function AppInner() {
+  const { t } = useTranslation();
   useThemeInit();
   useGlobalKeyboard();
   useAllFileWatchers();
@@ -128,7 +130,7 @@ function AppInner() {
                 openFile(path, getFileName(path), content, info);
               }
             } catch {
-              showToast({ message: `Could not open ${getFileName(path)}`, type: "error" });
+              showToast({ message: t("app.couldNotOpen", { name: getFileName(path) }), type: "error" });
             }
           }
         }
@@ -168,7 +170,7 @@ function AppInner() {
           }
         } catch (err) {
           log.error("App.openPath", `failed for path=${path}`, err);
-          showToast({ message: `Could not open ${getFileName(path)}`, type: "error" });
+          showToast({ message: t("app.couldNotOpen", { name: getFileName(path) }), type: "error" });
         }
       });
       if (cancelled) unlisten?.();
@@ -208,6 +210,7 @@ function AppInner() {
  * otherwise happen as each restored file mounts in sequence.
  */
 function SessionLoader({ visible }: { visible: boolean }) {
+  const { t } = useTranslation();
   return (
     <AnimatePresence>
       {visible && (
@@ -232,7 +235,7 @@ function SessionLoader({ visible }: { visible: boolean }) {
           }}
         >
           <Loader2 size={28} className="spin" style={{ color: "var(--color-accent)" }} />
-          <div>Restoring session…</div>
+          <div>{t("app.restoringSession")}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -249,6 +252,9 @@ class BootErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { error: Error | null }
 > {
+  // Class component — read translations from the shared instance directly.
+  private t = (key: string) => i18n.t(key);
+
   state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: Error) {
     return { error };
@@ -280,11 +286,11 @@ class BootErrorBoundary extends React.Component<
           zIndex: 99999,
         }}
       >
-        <h2 style={{ marginTop: 0, color: "#ff7b72" }}>Something went wrong</h2>
+        <h2 style={{ marginTop: 0, color: "#ff7b72" }}>{this.t("app.somethingWentWrong")}</h2>
         <p style={{ fontSize: 13, opacity: 0.8 }}>
-          The React tree threw an unrecoverable error. Try reloading the UI —
-          if it crashes again immediately you may need to restart Omnidoc. A
-          full trace was written to <code>%LOCALAPPDATA%\Omnidoc\omnidoc-startup.log</code>.
+          {this.t("app.reactTreeError")}{" "}
+          {this.t("app.traceWrittenPrefix")}{" "}
+          <code>%LOCALAPPDATA%\Omnidoc\omnidoc-startup.log</code>.
         </p>
         <div style={{ display: "flex", gap: 8, margin: "12px 0 16px" }}>
           <button
@@ -302,7 +308,7 @@ class BootErrorBoundary extends React.Component<
               cursor: "pointer",
             }}
           >
-            Reload UI
+            {this.t("app.reloadUi")}
           </button>
           <button
             type="button"
@@ -318,7 +324,7 @@ class BootErrorBoundary extends React.Component<
               cursor: "pointer",
             }}
           >
-            Reload window
+            {this.t("app.reloadWindow")}
           </button>
         </div>
         <pre

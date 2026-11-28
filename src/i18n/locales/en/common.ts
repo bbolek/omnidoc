@@ -1,0 +1,28 @@
+/** Shared, module-agnostic UI words. Keys are prefixed "common." and may be
+ * reused by any component. Prefer these over re-defining a word locally. */
+export default {
+  "common.cancel": "Cancel",
+  "common.close": "Close",
+  "common.confirm": "Confirm",
+  "common.copy": "Copy",
+  "common.copied": "Copied!",
+  "common.create": "Create",
+  "common.delete": "Delete",
+  "common.done": "Done",
+  "common.edit": "Edit",
+  "common.error": "Error",
+  "common.all": "All",
+  "common.back": "Back",
+  "common.filter": "Filter",
+  "common.loading": "Loading…",
+  "common.more": "More",
+  "common.none": "None",
+  "common.open": "Open",
+  "common.refresh": "Refresh",
+  "common.retry": "Retry",
+  "common.save": "Save",
+  "common.saving": "Saving…",
+  "common.search": "Search",
+  "common.success": "Success",
+  "common.warning": "Warning",
+};

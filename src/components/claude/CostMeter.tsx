@@ -1,6 +1,7 @@
 import { Coins } from "lucide-react";
 import type { SessionCost } from "../../store/claudeStore";
 import { formatTokens, formatUsd } from "../../utils/claudeCost";
+import { useTranslation } from "@/i18n";
 
 /**
  * Single-line cost + token strip for one session. Shows total USD, total
@@ -14,12 +15,13 @@ export function CostMeter({
   cost: SessionCost;
   live: boolean;
 }) {
+  const { t } = useTranslation();
   const total = cost.total;
   const segments: Array<[string, number, string]> = [
-    ["Input", total.inputTokens, "#388bfd"],
-    ["Output", total.outputTokens, "#8250df"],
-    ["Cache+", total.cacheWriteTokens, "#bf8700"],
-    ["Cache↻", total.cacheReadTokens, "#1f883d"],
+    [t("claude.costInput"), total.inputTokens, "#388bfd"],
+    [t("claude.costOutput"), total.outputTokens, "#8250df"],
+    [t("claude.costCacheWrite"), total.cacheWriteTokens, "#bf8700"],
+    [t("claude.costCacheRead"), total.cacheReadTokens, "#1f883d"],
   ];
   const sum = segments.reduce((a, [, n]) => a + n, 0) || 1;
   const hasSub = cost.sub.totalTokens > 0;
@@ -36,13 +38,16 @@ export function CostMeter({
             {formatTokens(total.totalTokens)} tok
           </span>
           {!total.modelKnown && total.totalTokens > 0 && (
-            <span className="claude-cost-nopricing" title="Model not in pricing table">
-              tokens only
+            <span
+              className="claude-cost-nopricing"
+              title={t("claude.modelNotInPricing")}
+            >
+              {t("claude.tokensOnly")}
             </span>
           )}
         </span>
         {hasSub && (
-          <span className="claude-cost-split" title="Main vs sub-agent cost">
+          <span className="claude-cost-split" title={t("claude.mainVsSubCost")}>
             <span>
               <span
                 className="claude-cost-split-dot"
@@ -60,15 +65,15 @@ export function CostMeter({
           </span>
         )}
         {live && (
-          <div className="claude-cost-live" title="Live-tailing this session">
+          <div className="claude-cost-live" title={t("claude.liveTailingThis")}>
             <span className="claude-pulse-dot" />
-            <span>live</span>
+            <span>{t("claude.live")}</span>
           </div>
         )}
       </div>
 
       {total.totalTokens > 0 && (
-        <div className="claude-cost-bar" title="Token mix (stacked)">
+        <div className="claude-cost-bar" title={t("claude.tokenMix")}>
           {segments.map(([label, n, color]) => {
             const pct = (n / sum) * 100;
             if (pct <= 0) return null;

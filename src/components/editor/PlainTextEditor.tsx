@@ -5,6 +5,7 @@ import { useThemeStore } from "../../store/themeStore";
 import { getShikiTheme } from "../../themes";
 import { highlight } from "../../utils/shikiUtils";
 import { useTabScrollMemory } from "../../hooks/useTabScrollMemory";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -33,6 +34,7 @@ export function PlainTextEditor({
   placeholder,
   language,
 }: Props) {
+  const { t } = useTranslation();
   const { updateTabContent, saveTabContent, discardTabChanges } = useFileStore();
   const { themeName } = useThemeStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -191,32 +193,34 @@ export function PlainTextEditor({
           }}
         >
           <span>
-            {lineCount} {lineCount === 1 ? "line" : "lines"}
+            {lineCount} {lineCount === 1 ? t("editor.line") : t("editor.lines")}
           </span>
           {tab.isDirty && (
-            <span style={{ color: "var(--color-accent)" }}>• unsaved changes</span>
+            <span style={{ color: "var(--color-accent)" }}>{t("editor.unsavedChanges")}</span>
           )}
           <div style={{ flex: 1 }} />
           {tab.isDirty && (
             <button
               type="button"
               onClick={handleDiscard}
-              title="Discard changes"
+              title={t("editor.discardChanges")}
               style={toolbarButtonStyle(false)}
             >
               <RotateCcw size={12} />
-              Discard
+              {t("editor.discard")}
             </button>
           )}
           <button
             type="button"
             onClick={handleSave}
             disabled={!tab.isDirty || saving}
-            title={saving ? "Saving…" : tab.isDirty ? "Save • Ctrl+S" : "No unsaved changes"}
+            title={
+              saving ? t("editor.saving") : tab.isDirty ? t("editor.saveShortcut") : t("editor.noUnsavedChanges")
+            }
             style={toolbarButtonStyle(true, !tab.isDirty || saving)}
           >
             <Save size={12} />
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("editor.saving") : t("editor.save")}
           </button>
         </div>
       )}

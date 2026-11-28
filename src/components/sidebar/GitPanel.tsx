@@ -17,6 +17,7 @@ import {
 import { useActiveRepo, useGitStore } from "../../store/gitStore";
 import { useFileStore } from "../../store/fileStore";
 import { showToast } from "../ui/Toast";
+import { useTranslation } from "@/i18n";
 import type {
   BranchInfo,
   CommitInfo,
@@ -28,6 +29,7 @@ type Inner = "changes" | "log" | "branches";
 const EMPTY_BRANCHES: BranchInfo[] = [];
 
 export function GitPanel() {
+  const { t } = useTranslation();
   const repo = useActiveRepo();
   const refresh = useGitStore((s) => s.refresh);
   const [inner, setInner] = useState<Inner>("changes");
@@ -36,8 +38,8 @@ export function GitPanel() {
     return (
       <EmptyState
         icon={<FolderGit2 size={28} strokeWidth={1.5} />}
-        title="No folder"
-        body="Open a folder to see its git status here."
+        title={t("sidebarB.noFolder")}
+        body={t("sidebarB.gitStatusHint")}
       />
     );
   }
@@ -45,7 +47,7 @@ export function GitPanel() {
     return (
       <EmptyState
         icon={<RefreshCw size={24} strokeWidth={1.5} className="spin" />}
-        title="Loading…"
+        title={t("sidebarB.loading")}
         body={repo.folder}
       />
     );
@@ -54,7 +56,7 @@ export function GitPanel() {
     return (
       <EmptyState
         icon={<FolderGit2 size={28} strokeWidth={1.5} />}
-        title="Not a git repo"
+        title={t("sidebarB.notARepo")}
         body={repo.folder}
       />
     );
@@ -125,16 +127,17 @@ function EmptyState({
 // ── Header ────────────────────────────────────────────────────────────────────
 
 function HeaderBar({ folder, onRefresh }: { folder: string; onRefresh: () => void }) {
+  const { t } = useTranslation();
   const name = folder.split(/[\\/]/).filter(Boolean).pop() ?? folder;
   return (
     <div className="git-panel-header">
       <span className="git-panel-header-title" title={folder}>
-        Source Control · {name}
+        {t("sidebarB.sourceControl", { name })}
       </span>
       <button
         type="button"
         className="git-panel-icon-btn"
-        title="Refresh"
+        title={t("sidebarB.refresh")}
         onClick={onRefresh}
       >
         <RefreshCw size={13} />
@@ -146,6 +149,7 @@ function HeaderBar({ folder, onRefresh }: { folder: string; onRefresh: () => voi
 // ── Branch chip + dropdown ────────────────────────────────────────────────────
 
 function BranchChip({ folder }: { folder: string }) {
+  const { t } = useTranslation();
   const currentBranch = useGitStore(
     (s) => s.repos[folder]?.currentBranch ?? null,
   );
@@ -169,11 +173,11 @@ function BranchChip({ folder }: { folder: string }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="git-branch-chip"
-        title="Switch / create branch"
+        title={t("sidebarB.switchCreateBranch")}
       >
         <GitBranch size={13} style={{ color: "var(--color-text-muted)" }} />
         <span className="git-branch-chip-name">
-          {currentBranch ?? "(detached HEAD)"}
+          {currentBranch ?? t("sidebarB.detachedHead")}
         </span>
         <ChevronDown size={12} style={{ color: "var(--color-text-muted)" }} />
       </button>
@@ -197,6 +201,7 @@ function BranchDropdown({
   current: string | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const branches = useGitStore((s) => s.repos[folder]?.branches ?? EMPTY_BRANCHES);
   const checkout = useGitStore((s) => s.checkoutBranch);
   const create = useGitStore((s) => s.createBranch);
@@ -219,7 +224,7 @@ function BranchDropdown({
     if (!name) return;
     try {
       await create(folder, name, fromRef === "HEAD" ? null : fromRef, checkoutAfter);
-      showToast({ message: `Branch "${name}" created`, type: "success" });
+      showToast({ message: t("sidebarB.branchCreated", { name }), type: "success" });
       onClose();
     } catch (e) {
       showToast({ message: String(e), type: "error" });
@@ -231,7 +236,7 @@ function BranchDropdown({
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search branches…"
+        placeholder={t("sidebarB.searchBranches")}
         autoFocus
         className="git-panel-input-flush"
       />
@@ -248,7 +253,7 @@ function BranchDropdown({
               }
               try {
                 await checkout(folder, b.name);
-                showToast({ message: `Checked out ${b.name}`, type: "success" });
+                showToast({ message: t("sidebarB.checkedOut", { name: b.name }), type: "success" });
                 onClose();
               } catch (e) {
                 showToast({ message: String(e), type: "error" });
@@ -264,7 +269,7 @@ function BranchDropdown({
             </span>
             {b.is_remote && (
               <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>
-                remote
+                {t("sidebarB.remote")}
               </span>
             )}
           </button>
@@ -277,7 +282,7 @@ function BranchDropdown({
           className="git-panel-dropdown-action"
         >
           <Plus size={12} />
-          New branch…
+          {t("sidebarB.newBranchAction")}
         </button>
       ) : (
         <div
@@ -292,7 +297,7 @@ function BranchDropdown({
           <input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="branch-name"
+            placeholder={t("sidebarB.branchNamePlaceholder")}
             autoFocus
             onKeyDown={(e) => {
               if (e.key === "Enter") submitCreate();
@@ -306,12 +311,12 @@ function BranchDropdown({
             className="git-panel-input"
             style={{ cursor: "pointer" }}
           >
-            <option value="HEAD">From HEAD ({current ?? "?"})</option>
+            <option value="HEAD">{t("sidebarB.fromHead", { ref: current ?? "?" })}</option>
             {branches
               .filter((b) => b.name !== current)
               .map((b) => (
                 <option key={`${b.is_remote}-${b.name}`} value={b.name}>
-                  From {b.name}
+                  {t("sidebarB.fromRef", { name: b.name })}
                 </option>
               ))}
           </select>
@@ -321,7 +326,7 @@ function BranchDropdown({
               checked={checkoutAfter}
               onChange={(e) => setCheckoutAfter(e.target.checked)}
             />
-            Check out after create
+            {t("sidebarB.checkoutAfterCreate")}
           </label>
           <div style={{ display: "flex", gap: 6 }}>
             <button
@@ -330,7 +335,7 @@ function BranchDropdown({
               className="git-panel-btn-primary"
               style={{ flex: 1 }}
             >
-              Create
+              {t("sidebarB.create")}
             </button>
             <button
               type="button"
@@ -338,7 +343,7 @@ function BranchDropdown({
               className="git-panel-btn-ghost"
               style={{ flex: 1 }}
             >
-              Cancel
+              {t("sidebarB.cancel")}
             </button>
           </div>
         </div>
@@ -350,10 +355,11 @@ function BranchDropdown({
 // ── Inner tab bar ─────────────────────────────────────────────────────────────
 
 function InnerTabs({ inner, setInner }: { inner: Inner; setInner: (v: Inner) => void }) {
+  const { t } = useTranslation();
   const items: { id: Inner; label: string }[] = [
-    { id: "changes", label: "Changes" },
-    { id: "log", label: "Log" },
-    { id: "branches", label: "Branches" },
+    { id: "changes", label: t("sidebarB.changes") },
+    { id: "log", label: t("sidebarB.log") },
+    { id: "branches", label: t("sidebarB.branches") },
   ];
   return (
     <div className="git-panel-tabs">
@@ -377,6 +383,7 @@ function InnerTabs({ inner, setInner }: { inner: Inner; setInner: (v: Inner) => 
 // ── Changes tab ───────────────────────────────────────────────────────────────
 
 function ChangesTab() {
+  const { t } = useTranslation();
   const repo = useActiveRepo();
   const folder = repo.folder!;
   const { stage, unstage, discard, commit } = useGitStore.getState();
@@ -399,7 +406,7 @@ function ChangesTab() {
       await commit(folder, message.trim(), amend);
       setMessage("");
       setAmend(false);
-      showToast({ message: "Commit created", type: "success" });
+      showToast({ message: t("sidebarB.commitCreated"), type: "success" });
     } catch (e) {
       showToast({ message: String(e), type: "error" });
     }
@@ -410,22 +417,22 @@ function ChangesTab() {
       <div style={{ flex: 1, overflow: "auto", minHeight: 0 }}>
         <RemoteBar folder={folder} />
         <Section
-          label={`Staged (${staged.length})`}
+          label={t("sidebarB.stagedCount", { count: staged.length })}
           actions={
             staged.length > 0 && (
               <button
                 type="button"
                 onClick={unstageAll}
                 className="git-panel-link-btn"
-                title="Unstage all"
+                title={t("sidebarB.unstageAll")}
               >
-                Unstage all
+                {t("sidebarB.unstageAll")}
               </button>
             )
           }
         >
           {staged.length === 0 ? (
-            <EmptyRow text="No staged changes" />
+            <EmptyRow text={t("sidebarB.noStagedChanges")} />
           ) : (
             staged.map((s) => (
               <StatusRow
@@ -441,22 +448,22 @@ function ChangesTab() {
           )}
         </Section>
         <Section
-          label={`Changed (${unstaged.length})`}
+          label={t("sidebarB.changedCount", { count: unstaged.length })}
           actions={
             unstaged.length > 0 && (
               <button
                 type="button"
                 onClick={() => stage(folder, unstaged.map((s) => s.rel_path))}
                 className="git-panel-link-btn"
-                title="Stage all"
+                title={t("sidebarB.stageAll")}
               >
-                Stage all
+                {t("sidebarB.stageAll")}
               </button>
             )
           }
         >
           {unstaged.length === 0 ? (
-            <EmptyRow text="No changes" />
+            <EmptyRow text={t("sidebarB.noChanges")} />
           ) : (
             unstaged.map((s) => (
               <StatusRow
@@ -470,7 +477,7 @@ function ChangesTab() {
                 onDiscard={async () => {
                   if (
                     !window.confirm(
-                      `Discard local changes to ${s.rel_path}? This cannot be undone.`,
+                      t("sidebarB.discardConfirm", { path: s.rel_path }),
                     )
                   )
                     return;
@@ -485,7 +492,7 @@ function ChangesTab() {
           )}
         </Section>
         <Section
-          label={`Untracked (${untracked.length})`}
+          label={t("sidebarB.untrackedCount", { count: untracked.length })}
           actions={
             untracked.length > 0 && (
               <button
@@ -493,13 +500,13 @@ function ChangesTab() {
                 onClick={() => stage(folder, untracked.map((s) => s.rel_path))}
                 className="git-panel-link-btn"
               >
-                Add all
+                {t("sidebarB.addAll")}
               </button>
             )
           }
         >
           {untracked.length === 0 ? (
-            <EmptyRow text="No untracked files" />
+            <EmptyRow text={t("sidebarB.noUntrackedFiles")} />
           ) : (
             untracked.map((s) => (
               <StatusRow
@@ -511,7 +518,13 @@ function ChangesTab() {
             ))
           )}
         </Section>
-        {stageAllButton(unstaged.length + untracked.length, stageAll)}
+        {stageAllButton(
+          unstaged.length + untracked.length,
+          stageAll,
+          t("sidebarB.stageEverything", {
+            count: unstaged.length + untracked.length,
+          }),
+        )}
       </div>
       <CommitBox
         message={message}
@@ -525,7 +538,7 @@ function ChangesTab() {
   );
 }
 
-function stageAllButton(total: number, onClick: () => void) {
+function stageAllButton(total: number, onClick: () => void, label: string) {
   if (total === 0) return null;
   return (
     <div style={{ padding: "6px 10px 10px" }}>
@@ -535,13 +548,14 @@ function stageAllButton(total: number, onClick: () => void) {
         className="git-panel-btn-ghost"
         style={{ width: "100%" }}
       >
-        Stage everything ({total})
+        {label}
       </button>
     </div>
   );
 }
 
 function RemoteBar({ folder }: { folder: string }) {
+  const { t } = useTranslation();
   const state = useGitStore((s) => s.repos[folder]);
   const { fetch, pull, push } = useGitStore.getState();
   if (!state) return null;
@@ -556,7 +570,7 @@ function RemoteBar({ folder }: { folder: string }) {
     try {
       const out = await fetch(folder);
       showToast({
-        message: out.ok ? "Fetched" : out.stderr || "Fetch failed",
+        message: out.ok ? t("sidebarB.fetched") : out.stderr || t("sidebarB.fetchFailed"),
         type: out.ok ? "success" : "error",
       });
     } catch (e) {
@@ -568,7 +582,7 @@ function RemoteBar({ folder }: { folder: string }) {
     try {
       const out = await pull(folder, remoteName, current);
       showToast({
-        message: out.ok ? "Pulled" : out.stderr || "Pull failed",
+        message: out.ok ? t("sidebarB.pulled") : out.stderr || t("sidebarB.pullFailed"),
         type: out.ok ? "success" : "error",
       });
     } catch (e) {
@@ -581,7 +595,7 @@ function RemoteBar({ folder }: { folder: string }) {
       const setUpstream = !upstream;
       const out = await push(folder, remoteName, current, setUpstream);
       showToast({
-        message: out.ok ? "Pushed" : out.stderr || "Push failed",
+        message: out.ok ? t("sidebarB.pushed") : out.stderr || t("sidebarB.pushFailed"),
         type: out.ok ? "success" : "error",
       });
     } catch (e) {
@@ -595,18 +609,18 @@ function RemoteBar({ folder }: { folder: string }) {
         type="button"
         onClick={handleFetch}
         className="git-panel-tool-btn"
-        title="git fetch"
+        title={t("sidebarB.fetchTitle")}
       >
-        <Download size={12} /> Fetch
+        <Download size={12} /> {t("sidebarB.fetch")}
       </button>
       <button
         type="button"
         onClick={handlePull}
         disabled={!current}
         className="git-panel-tool-btn"
-        title="git pull"
+        title={t("sidebarB.pullTitle")}
       >
-        <GitPullRequest size={12} /> Pull
+        <GitPullRequest size={12} /> {t("sidebarB.pull")}
         {branchInfo && branchInfo.behind > 0 && (
           <span className="git-panel-badge">{branchInfo.behind}</span>
         )}
@@ -616,9 +630,9 @@ function RemoteBar({ folder }: { folder: string }) {
         onClick={handlePush}
         disabled={!current}
         className="git-panel-tool-btn"
-        title="git push"
+        title={t("sidebarB.pushTitle")}
       >
-        <Upload size={12} /> Push
+        <Upload size={12} /> {t("sidebarB.push")}
         {branchInfo && branchInfo.ahead > 0 && (
           <span className="git-panel-badge">{branchInfo.ahead}</span>
         )}
@@ -664,6 +678,7 @@ function StatusRow({
   onPrimary: () => void;
   onDiscard?: () => void;
 }) {
+  const { t } = useTranslation();
   const letter = statusLetter(entry, side);
   const statusClass = statusColorClass(entry.status);
   return (
@@ -688,7 +703,7 @@ function StatusRow({
               onDiff();
             }}
             className="git-panel-icon-btn"
-            title="Open diff"
+            title={t("sidebarB.openDiff")}
           >
             <CornerDownRight size={11} />
           </button>
@@ -701,7 +716,7 @@ function StatusRow({
               onDiscard();
             }}
             className="git-panel-icon-btn"
-            title="Discard changes"
+            title={t("sidebarB.discardChanges")}
           >
             <Trash2 size={11} />
           </button>
@@ -713,7 +728,7 @@ function StatusRow({
             onPrimary();
           }}
           className="git-panel-icon-btn"
-          title={side === "staged" ? "Unstage" : "Stage"}
+          title={side === "staged" ? t("sidebarB.unstage") : t("sidebarB.stage")}
         >
           {side === "staged" ? <X size={11} /> : <Plus size={11} />}
         </button>
@@ -737,12 +752,13 @@ function CommitBox({
   canCommit: boolean;
   onCommit: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="git-panel-commit-box">
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        placeholder="Commit message (Ctrl+Enter to commit)"
+        placeholder={t("sidebarB.commitMessagePlaceholder")}
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && canCommit) {
             e.preventDefault();
@@ -758,7 +774,7 @@ function CommitBox({
           checked={amend}
           onChange={(e) => setAmend(e.target.checked)}
         />
-        Amend last commit
+        {t("sidebarB.amendLastCommit")}
       </label>
       <button
         type="button"
@@ -766,7 +782,7 @@ function CommitBox({
         disabled={!canCommit}
         className="git-panel-btn-primary"
       >
-        <GitCommit size={12} /> {amend ? "Amend commit" : "Commit"}
+        <GitCommit size={12} /> {amend ? t("sidebarB.amendCommit") : t("sidebarB.commit")}
       </button>
     </div>
   );
@@ -775,6 +791,7 @@ function CommitBox({
 // ── Log tab ───────────────────────────────────────────────────────────────────
 
 function LogTab() {
+  const { t } = useTranslation();
   const repo = useActiveRepo();
   const folder = repo.folder!;
   const loadMore = useGitStore((s) => s.loadMoreLog);
@@ -783,7 +800,7 @@ function LogTab() {
   return (
     <div>
       {repo.log.length === 0 && !repo.loading && (
-        <EmptyRow text="No commits yet" />
+        <EmptyRow text={t("sidebarB.noCommitsYet")} />
       )}
       {repo.log.map((c) => (
         <CommitRow
@@ -801,7 +818,7 @@ function LogTab() {
             className="git-panel-btn-ghost"
             style={{ width: "100%" }}
           >
-            Load more
+            {t("sidebarB.loadMore")}
           </button>
         </div>
       )}
@@ -818,6 +835,7 @@ function CommitRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   const repo = useActiveRepo();
   const folder = repo.folder!;
   const files = repo.commitChangedFiles[commit.sha];
@@ -871,7 +889,7 @@ function CommitRow({
                 padding: "2px 12px 4px 28px",
               }}
             >
-              Loading files…
+              {t("sidebarB.loadingFiles")}
             </div>
           )}
           {files?.map((f, i) => (
@@ -907,6 +925,7 @@ function CommitRow({
 // ── Branches tab ──────────────────────────────────────────────────────────────
 
 function BranchesTab() {
+  const { t } = useTranslation();
   const repo = useActiveRepo();
   const folder = repo.folder!;
   const { checkoutBranch, createBranch, deleteBranch } = useGitStore.getState();
@@ -919,13 +938,13 @@ function BranchesTab() {
 
   const runDelete = async (b: BranchInfo) => {
     if (b.is_current) return;
-    if (!window.confirm(`Delete branch "${b.name}"?`)) return;
+    if (!window.confirm(t("sidebarB.deleteBranchConfirm", { name: b.name }))) return;
     try {
       await deleteBranch(folder, b.name, false);
     } catch (e) {
       if (
         String(e).toLowerCase().includes("not fully merged") &&
-        window.confirm(`"${b.name}" isn't fully merged. Force-delete?`)
+        window.confirm(t("sidebarB.forceDeleteConfirm", { name: b.name }))
       ) {
         try {
           await deleteBranch(folder, b.name, true);
@@ -944,12 +963,12 @@ function BranchesTab() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filter branches…"
+          placeholder={t("sidebarB.filterBranches")}
           className="git-panel-input"
           style={{ width: "100%" }}
         />
       </div>
-      <Section label={`Local (${local.length})`}>
+      <Section label={t("sidebarB.localCount", { count: local.length })}>
         {filter(local).map((b) => (
           <BranchRow
             key={`l-${b.name}`}
@@ -960,11 +979,11 @@ function BranchesTab() {
               )
             }
             onNewFromHere={async () => {
-              const name = window.prompt(`New branch from ${b.name}:`)?.trim();
+              const name = window.prompt(t("sidebarB.newBranchPrompt", { name: b.name }))?.trim();
               if (!name) return;
               try {
                 await createBranch(folder, name, b.name, true);
-                showToast({ message: `Branch "${name}" created`, type: "success" });
+                showToast({ message: t("sidebarB.branchCreated", { name }), type: "success" });
               } catch (e) {
                 showToast({ message: String(e), type: "error" });
               }
@@ -973,7 +992,7 @@ function BranchesTab() {
           />
         ))}
       </Section>
-      <Section label={`Remote (${remote.length})`}>
+      <Section label={t("sidebarB.remoteCount", { count: remote.length })}>
         {filter(remote).map((b) => (
           <BranchRow
             key={`r-${b.name}`}
@@ -1001,6 +1020,7 @@ function BranchRow({
   onNewFromHere?: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="git-panel-row">
       <Check
@@ -1035,7 +1055,7 @@ function BranchRow({
             type="button"
             onClick={onCheckout}
             className="git-panel-icon-btn"
-            title="Checkout"
+            title={t("sidebarB.checkout")}
           >
             <Check size={11} />
           </button>
@@ -1045,7 +1065,7 @@ function BranchRow({
             type="button"
             onClick={onNewFromHere}
             className="git-panel-icon-btn"
-            title="New branch from here"
+            title={t("sidebarB.newBranchFromHere")}
           >
             <Plus size={11} />
           </button>
@@ -1055,7 +1075,7 @@ function BranchRow({
             type="button"
             onClick={onDelete}
             className="git-panel-icon-btn"
-            title="Delete"
+            title={t("sidebarB.delete")}
           >
             <Trash2 size={11} />
           </button>

@@ -3,8 +3,10 @@ import { X, ChevronUp, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useUiStore } from "../../store/uiStore";
 import { useFileStore } from "../../store/fileStore";
+import { useTranslation } from "@/i18n";
 
 export function SearchOverlay() {
+  const { t } = useTranslation();
   const { searchVisible, setSearchVisible, pendingFindQuery, setPendingFindQuery } = useUiStore();
   const { tabs, activeTabId } = useFileStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
@@ -168,14 +170,14 @@ export function SearchOverlay() {
           <input
             ref={inputRef}
             className="search-input"
-            placeholder="Search…"
+            placeholder={t("search.searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKey}
           />
           {query.length >= 2 && (
             <span className="search-count">
-              {matchCount === 0 ? "No results" : `${currentMatch} / ${matchCount}`}
+              {matchCount === 0 ? t("search.noResults") : `${currentMatch} / ${matchCount}`}
             </span>
           )}
           <button

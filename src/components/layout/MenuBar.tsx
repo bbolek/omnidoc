@@ -9,6 +9,7 @@ import {
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { ChevronRight } from "lucide-react";
+import i18n from "../../i18n";
 import { commandRegistry } from "../../plugins/pluginManager";
 import { APP_MENU, type MenuNode, type MenuTree } from "../../commands/menuDefinition";
 import { formatForDisplay } from "../../commands/shortcut";
@@ -44,6 +45,8 @@ function resolveItems(
 ): ResolvedItem[] {
   const byId = new Map(commands.map((c) => [c.id, c]));
   const out: ResolvedItem[] = [];
+  // Resolve user-facing strings once per resolution pass.
+  const noRecentLabel = i18n.t("menu.noRecentFiles");
 
   for (const node of nodes) {
     if (node.kind === "separator") {
@@ -72,7 +75,7 @@ function resolveItems(
         out.push({
           kind: "command",
           id: "__noRecents",
-          label: "No recent files",
+          label: noRecentLabel,
           enabled: false,
           onClick: () => {},
         });

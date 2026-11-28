@@ -1,10 +1,26 @@
+import { useTranslation } from "@/i18n";
+
 interface Props<T extends string> {
   modes: readonly T[];
   value: T;
   onChange: (mode: T) => void;
 }
 
+/**
+ * Mode identifiers shared across viewers. They are internal state values, so
+ * the map only supplies display labels; unknown modes fall back to the raw id.
+ */
+const MODE_LABEL_KEYS: Record<string, string> = {
+  view: "viewerB.modeView",
+  edit: "viewerB.modeEdit",
+  table: "viewerB.modeTable",
+  preview: "viewerB.modePreview",
+  source: "viewerB.modeSource",
+  tree: "viewerB.modeTree",
+};
+
 export function ModeToggle<T extends string>({ modes, value, onChange }: Props<T>) {
+  const { t } = useTranslation();
   return (
     <div
       style={{
@@ -32,7 +48,7 @@ export function ModeToggle<T extends string>({ modes, value, onChange }: Props<T
             textTransform: "capitalize",
           }}
         >
-          {m}
+          {MODE_LABEL_KEYS[m] ? t(MODE_LABEL_KEYS[m]) : m}
         </button>
       ))}
     </div>

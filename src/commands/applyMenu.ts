@@ -18,6 +18,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { platform } from "@tauri-apps/plugin-os";
+import i18n from "../i18n";
 import { APP_MENU, type MenuNode } from "./menuDefinition";
 import { commandRegistry } from "../plugins/pluginManager";
 import { toTauriAccelerator } from "./shortcut";
@@ -72,7 +73,7 @@ function serializeNodes(
         out.push({
           kind: "command",
           id: "__noRecents",
-          label: "No recent files",
+          label: i18n.t("menu.noRecentFiles"),
           enabled: false,
         });
       } else {

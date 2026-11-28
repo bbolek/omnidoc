@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Reorder, AnimatePresence } from "framer-motion";
 import { invoke } from "@tauri-apps/api/core";
+import { useTranslation } from "../../i18n";
 import { useFileStore } from "../../store/fileStore";
 import { getFileExtension } from "../../utils/fileUtils";
 import { folderColor } from "../../utils/folderColors";
@@ -20,6 +21,7 @@ interface TabContextMenu {
 }
 
 export function TabBar() {
+  const { t } = useTranslation();
   const {
     tabs,
     activeTabId,
@@ -154,27 +156,27 @@ export function TabBar() {
         return (
           <ContextMenu x={contextMenu.x} y={contextMenu.y} onClose={closeMenu}>
             <ContextMenuItem
-              label="Close"
+              label={t("layout.tab.close")}
               onClick={() => { closeTab(contextMenu.tabId); closeMenu(); }}
             />
             <ContextMenuItem
-              label="Close Others"
+              label={t("layout.tab.closeOthers")}
               onClick={() => { closeOtherTabs(contextMenu.tabId); closeMenu(); }}
             />
             <ContextMenuSeparator />
             <ContextMenuItem
-              label="Close to the Left"
+              label={t("layout.tab.closeToLeft")}
               onClick={() => { closeTabsToLeft(contextMenu.tabId); closeMenu(); }}
             />
             <ContextMenuItem
-              label="Close to the Right"
+              label={t("layout.tab.closeToRight")}
               onClick={() => { closeTabsToRight(contextMenu.tabId); closeMenu(); }}
             />
             {menuTab && (
               <>
                 <ContextMenuSeparator />
                 <ContextMenuItem
-                  label="Show in Folder"
+                  label={t("layout.tab.showInFolder")}
                   onClick={() => {
                     invoke("show_in_folder", { path: menuTab.path }).catch((err) =>
                       console.error("show_in_folder failed:", err)
@@ -183,7 +185,7 @@ export function TabBar() {
                   }}
                 />
                 <ContextMenuItem
-                  label="Copy Path"
+                  label={t("layout.tab.copyPath")}
                   onClick={() => {
                     navigator.clipboard.writeText(menuTab.path);
                     closeMenu();
@@ -193,7 +195,7 @@ export function TabBar() {
             )}
             <ContextMenuSeparator />
             <ContextMenuItem
-              label="Close All"
+              label={t("layout.tab.closeAll")}
               danger
               onClick={() => { closeAllTabs(); closeMenu(); }}
             />

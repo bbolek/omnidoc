@@ -4,6 +4,7 @@ import { Search, X, ChevronRight, ChevronDown } from "lucide-react";
 import { useFileStore } from "../../store/fileStore";
 import { useUiStore } from "../../store/uiStore";
 import { FileIcon } from "../ui/FileIcon";
+import { useTranslation } from "@/i18n";
 import type { SearchMatch, FileInfo } from "../../types";
 
 interface GroupedResult {
@@ -233,6 +234,7 @@ function FileGroup({
 }
 
 export function GlobalSearchPanel() {
+  const { t } = useTranslation();
   const folders = useFileStore((s) => s.folders);
   const { globalSearchQuery, setGlobalSearchQuery, setPendingFindQuery, setSearchVisible, searchFocusNonce } = useUiStore();
   const { openFile } = useFileStore();
@@ -404,7 +406,7 @@ export function GlobalSearchPanel() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search files…"
+            placeholder={t("sidebarB.searchFiles")}
             style={{
               flex: 1,
               border: "none",
@@ -443,8 +445,8 @@ export function GlobalSearchPanel() {
             color: "var(--color-text-muted)",
           }}
         >
-          {fileCount} {fileCount === 1 ? "file" : "files"}, {totalMatches} {totalMatches === 1 ? "match" : "matches"}
-          {truncated && " (showing first 500)"}
+          {fileCount} {fileCount === 1 ? t("sidebarB.fileSingular") : t("sidebarB.filePlural")}, {totalMatches} {totalMatches === 1 ? t("sidebarB.matchSingular") : t("sidebarB.matchPlural")}
+          {truncated && t("sidebarB.showingFirst500")}
         </div>
       )}
 
@@ -467,7 +469,7 @@ export function GlobalSearchPanel() {
             }}
           >
             <Search size={28} strokeWidth={1.5} />
-            <span>Open a folder to search</span>
+            <span>{t("sidebarB.openFolderToSearch")}</span>
           </div>
         )}
 
@@ -480,7 +482,7 @@ export function GlobalSearchPanel() {
               color: "var(--color-text-muted)",
             }}
           >
-            Searching…
+            {t("sidebarB.searching")}
           </div>
         )}
 
@@ -494,7 +496,7 @@ export function GlobalSearchPanel() {
               textAlign: "center",
             }}
           >
-            No results for "{query.trim()}"
+            {t("sidebarB.noResultsFor", { query: query.trim() })}
           </div>
         )}
 

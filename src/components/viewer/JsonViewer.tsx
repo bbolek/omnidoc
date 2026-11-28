@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { JsonTree } from "./JsonTree";
 import { ModeToggle } from "./ModeToggle";
 import { PlainTextEditor } from "../editor/PlainTextEditor";
+import { useTranslation } from "@/i18n";
 import type { Tab } from "../../types";
 
 interface Props {
@@ -12,6 +13,7 @@ const MODES = ["tree", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function JsonViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const [parsed, setParsed] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("tree");
@@ -22,7 +24,7 @@ export function JsonViewer({ tab }: Props) {
       setError(null);
     } catch (e) {
       setParsed(null);
-      setError(`JSON parse error: ${e}`);
+      setError(t("viewerA.jsonParseError", { error: String(e) }));
     }
   }, [tab.content]);
 
@@ -43,7 +45,9 @@ export function JsonViewer({ tab }: Props) {
       >
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
         {mode === "edit" && tab.isDirty && (
-          <span style={{ fontSize: 12, color: "var(--color-accent)" }}>• unsaved</span>
+          <span style={{ fontSize: 12, color: "var(--color-accent)" }}>
+            {t("viewerA.unsaved")}
+          </span>
         )}
         {error && mode === "tree" && (
           <div

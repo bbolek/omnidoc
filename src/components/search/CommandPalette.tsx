@@ -5,6 +5,7 @@ import { useUiStore } from "../../store/uiStore";
 import { commandRegistry } from "../../plugins/pluginManager";
 import { formatForDisplay } from "../../commands/shortcut";
 import type { CommandRegistration } from "../../plugins/api";
+import { useTranslation } from "@/i18n";
 
 const isMac = navigator.platform.toUpperCase().includes("MAC");
 const RECENT_KEY = "omnidoc.recentCommands";
@@ -71,6 +72,7 @@ function useCommandList(): DisplayCommand[] {
 }
 
 export function CommandPalette() {
+  const { t } = useTranslation();
   const visible = useUiStore((s) => s.commandPaletteVisible);
   const setVisible = useUiStore((s) => s.setCommandPaletteVisible);
 
@@ -200,7 +202,7 @@ export function CommandPalette() {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
                 onKeyDown={onKey}
-                placeholder="Type a command…"
+                placeholder={t("search.typeCommand")}
                 style={{
                   flex: 1,
                   background: "none",
@@ -223,7 +225,7 @@ export function CommandPalette() {
                     textAlign: "center",
                   }}
                 >
-                  No matching commands
+                  {t("search.noMatchingCommands")}
                 </div>
               ) : (
                 items.map((cmd, idx) => (
@@ -297,9 +299,9 @@ export function CommandPalette() {
                 color: "var(--color-text-muted)",
               }}
             >
-              <span>↑↓ navigate</span>
-              <span>↵ run</span>
-              <span>Esc close</span>
+              <span>{t("search.navigateHint")}</span>
+              <span>{t("search.runHint")}</span>
+              <span>{t("search.closeHint")}</span>
             </div>
           </motion.div>
         </>

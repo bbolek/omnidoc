@@ -8,6 +8,7 @@ import { TranscriptFeed } from "./TranscriptFeed";
 import { SessionPicker } from "./SessionPicker";
 import { ClaudePanelTerminal } from "./ClaudePanelTerminal";
 import { Sparkles, AlertCircle } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import { useTerminalStore } from "../../store/terminalStore";
 import { spawnClaudeTerminal } from "../../store/terminalStore";
 
@@ -17,6 +18,7 @@ import { spawnClaudeTerminal } from "../../store/terminalStore";
  * just fill the vertical space.
  */
 export function ClaudePanel() {
+  const { t } = useTranslation();
   const sessions = useClaudeStore((s) => s.sessions);
   const activeSessionId = useClaudeStore((s) => s.activeSessionId);
   const selectSession = useClaudeStore((s) => s.selectSession);
@@ -52,7 +54,13 @@ export function ClaudePanel() {
     // Code flushes its first JSONL line.
     setPanelVisible(true);
     const paneId = panes[0]?.id;
-    await spawnClaudeTerminal(null, null, binaryPath ?? null, paneId, "new claude");
+    await spawnClaudeTerminal(
+      null,
+      null,
+      binaryPath ?? null,
+      paneId,
+      t("claude.newClaudeTerminal"),
+    );
     if (paneId) setActivePane(paneId);
   };
 
@@ -80,20 +88,26 @@ export function ClaudePanel() {
       )}
 
       <div className="claude-panel-footer">
-        <span className="claude-panel-footer-item" title={binaryPath ?? "claude not found on PATH"}>
+        <span
+          className="claude-panel-footer-item"
+          title={binaryPath ?? t("claude.cliNotFoundOnPath")}
+        >
           {binaryFound ? (
-            <>✓ claude CLI</>
+            <>{t("claude.cliInstalled")}</>
           ) : (
             <>
-              <AlertCircle size={10} /> no claude CLI
+              <AlertCircle size={10} /> {t("claude.cliMissing")}
             </>
           )}
         </span>
-        <span className="claude-panel-footer-item" title={`Hook server on 127.0.0.1:${hookPort}`}>
+        <span
+          className="claude-panel-footer-item"
+          title={t("claude.hookServerOn", { port: hookPort })}
+        >
           {hooksInstalled && hookPort ? (
-            <>⚡ hooks :{hookPort}</>
+            <>⚡ {t("claude.hooksActive", { port: hookPort })}</>
           ) : (
-            <>hooks off</>
+            <>{t("claude.hooksOff")}</>
           )}
         </span>
       </div>
@@ -102,16 +116,17 @@ export function ClaudePanel() {
 }
 
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <div className="claude-empty-state">
       <div className="claude-empty-state-icon">
         <Sparkles size={32} />
       </div>
-      <h3>No Claude sessions yet</h3>
+      <h3>{t("claude.noSessionsYet")}</h3>
       <p>
-        Run <code>claude</code> in any terminal and this panel will light up
-        with live transcripts, sub-agent threads, and cost estimates. Pick an
-        existing session from the dropdown above, or start a new one.
+        {t("claude.emptyHintPre")}
+        <code>claude</code>
+        {t("claude.emptyHintPost")}
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import { Hash, Search, X, ChevronRight, ChevronDown, RefreshCw } from "lucide-re
 import yaml from "js-yaml";
 import { useFileStore } from "../../store/fileStore";
 import { FileIcon } from "../ui/FileIcon";
+import { useTranslation } from "@/i18n";
 import type { FileEntry, FileInfo } from "../../types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -139,6 +140,7 @@ async function collectTags(folder: string): Promise<TagIndex> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function TagPanel() {
+  const { t } = useTranslation();
   const { openFolder, openFile } = useFileStore();
   const [index, setIndex] = useState<TagIndex | null>(null);
   const [loading, setLoading] = useState(false);
@@ -214,7 +216,7 @@ export function TagPanel() {
   };
 
   if (!openFolder) {
-    return <Empty message="Open a folder to see tags" />;
+    return <Empty message={t("sidebarB.openFolderToSeeTags")} />;
   }
 
   return (
@@ -237,7 +239,7 @@ export function TagPanel() {
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter tags…"
+            placeholder={t("sidebarB.filterTags")}
             style={{
               flex: 1,
               border: "none",
@@ -263,7 +265,7 @@ export function TagPanel() {
         </div>
         <button
           onClick={refresh}
-          title="Rescan tags"
+          title={t("sidebarB.rescanTags")}
           disabled={loading}
           style={{
             background: "none",
@@ -299,7 +301,7 @@ export function TagPanel() {
               cursor: "pointer", color: "var(--color-text-muted)",
               display: "flex", alignItems: "center",
             }}
-            title="Back to tags"
+            title={t("sidebarB.backToTags")}
           >
             <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} />
           </button>
@@ -308,7 +310,7 @@ export function TagPanel() {
             {selectedTag}
           </span>
           <span style={{ fontSize: 11, color: "var(--color-text-muted)", marginLeft: "auto" }}>
-            {hitsForSelected.length} {hitsForSelected.length === 1 ? "use" : "uses"}
+            {hitsForSelected.length} {hitsForSelected.length === 1 ? t("sidebarB.useSingular") : t("sidebarB.usePlural")}
           </span>
         </div>
       )}
@@ -317,12 +319,12 @@ export function TagPanel() {
       <div style={{ flex: 1, overflow: "auto" }}>
         {loading && !index && (
           <div style={{ padding: "12px 16px", fontSize: 12, color: "var(--color-text-muted)" }}>
-            Scanning files…
+            {t("sidebarB.scanningFiles")}
           </div>
         )}
 
         {!loading && index && !selectedTag && sortedTags.length === 0 && (
-          <Empty message={filter ? `No tags match "${filter}"` : "No tags found"} />
+          <Empty message={filter ? t("sidebarB.noTagsMatch", { filter }) : t("sidebarB.noTagsFound")} />
         )}
 
         {/* Tag list */}
@@ -342,7 +344,11 @@ export function TagPanel() {
               cursor: "pointer",
               textAlign: "left",
             }}
-            title={`${count} ${count === 1 ? "use" : "uses"} in ${files} ${files === 1 ? "file" : "files"}`}
+            title={t("sidebarB.tagUseStats", {
+              count,
+              useWord: count === 1 ? t("sidebarB.useSingular") : t("sidebarB.usePlural"),
+              fileWord: files === 1 ? t("sidebarB.fileSingular") : t("sidebarB.filePlural"),
+            })}
           >
             <Hash size={11} style={{ color: "var(--color-accent)", flexShrink: 0 }} />
             <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12, color: "var(--color-text)" }}>
@@ -393,6 +399,7 @@ function TagFileGroup({
   rootFolder: string;
   onOpenHit: (hit: TagHit) => void;
 }) {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const filename = hits[0]?.filename ?? path.split(/[/\\]/).pop() ?? path;
   const ext = hits[0]?.extension ?? "";
@@ -454,7 +461,7 @@ function TagFileGroup({
           }}
           onClick={() => onOpenHit(h)}
         >
-          {h.line != null ? `Line ${h.line}` : "frontmatter"}
+          {h.line != null ? t("sidebarB.lineNumber", { line: h.line }) : t("sidebarB.frontmatter")}
         </div>
       ))}
     </div>

@@ -13,6 +13,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import i18n from "../i18n";
 import { commandRegistry } from "../plugins/pluginManager";
 import { useFileStore } from "../store/fileStore";
 import { useUiStore } from "../store/uiStore";
@@ -30,14 +31,16 @@ export function registerBuiltinCommands(): void {
   registered = true;
 
   const r = commandRegistry.registerCoreCommand.bind(commandRegistry);
+  const t = (key: string, options?: Record<string, string | number>) =>
+    options ? i18n.t(key, options) : i18n.t(key);
 
   // ── File ────────────────────────────────────────────────────────────────
 
   r({
     id: "file.openFile",
-    label: "Open File…",
+    label: t("commands.file.openFile"),
     shortcut: "Mod+O",
-    category: "File",
+    category: t("commands.category.file"),
     keywords: ["open"],
     menu: { path: ["File"], order: 10 },
     handler: async () => {
@@ -45,7 +48,7 @@ export function registerBuiltinCommands(): void {
         multiple: false,
         filters: [
           {
-            name: "All supported",
+            name: t("commands.allSupported"),
             extensions: [
               "md", "mdx", "markdown",
               "json", "yaml", "yml", "toml",
@@ -69,9 +72,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.openFolder",
-    label: "Open Folder…",
+    label: t("commands.file.openFolder"),
     shortcut: "Mod+Shift+O",
-    category: "File",
+    category: t("commands.category.file"),
     keywords: ["open", "workspace"],
     menu: { path: ["File"], order: 20 },
     handler: async () => {
@@ -86,8 +89,8 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.addFolder",
-    label: "Add Folder to Workspace…",
-    category: "File",
+    label: t("commands.file.addFolder"),
+    category: t("commands.category.file"),
     keywords: ["folder", "workspace"],
     menu: { path: ["File"], order: 30 },
     handler: async () => {
@@ -99,9 +102,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.saveWorkspace",
-    label: "Save Workspace…",
+    label: t("commands.file.saveWorkspace"),
     shortcut: "Mod+Alt+S",
-    category: "File",
+    category: t("commands.category.file"),
     keywords: ["workspace", "session"],
     menu: { path: ["File"], order: 50, separatorBefore: true },
     handler: () => saveWorkspace(),
@@ -109,9 +112,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.openWorkspace",
-    label: "Open Workspace…",
+    label: t("commands.file.openWorkspace"),
     shortcut: "Mod+Alt+O",
-    category: "File",
+    category: t("commands.category.file"),
     keywords: ["workspace", "session"],
     menu: { path: ["File"], order: 60 },
     handler: () => openWorkspace(),
@@ -119,8 +122,8 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.exportPdf",
-    label: "Export to PDF…",
-    category: "File",
+    label: t("commands.file.exportPdf"),
+    category: t("commands.category.file"),
     keywords: ["print", "pdf", "export"],
     menu: { path: ["File"], order: 70, separatorBefore: true },
     handler: () => {
@@ -138,10 +141,10 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.closeTab",
-    label: "Close Tab",
+    label: t("commands.file.closeTab"),
     shortcut: "Mod+W",
     additionalShortcuts: ["Ctrl+F4"],
-    category: "File",
+    category: t("commands.category.file"),
     when: () => useFileStore.getState().activeTabId !== null,
     menu: { path: ["File"], order: 80, separatorBefore: true },
     handler: () => {
@@ -152,9 +155,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "file.closeAllTabs",
-    label: "Close All Tabs",
+    label: t("commands.file.closeAllTabs"),
     shortcut: "Mod+Shift+W",
-    category: "File",
+    category: t("commands.category.file"),
     menu: { path: ["File"], order: 81 },
     handler: () => useFileStore.getState().closeAllTabs(),
   });
@@ -163,9 +166,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "edit.find",
-    label: "Find in File",
+    label: t("commands.edit.find"),
     shortcut: "Mod+F",
-    category: "Edit",
+    category: t("commands.category.edit"),
     keywords: ["search"],
     menu: { path: ["Edit"], order: 10 },
     handler: () => useUiStore.getState().toggleSearch(),
@@ -173,9 +176,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "edit.findNext",
-    label: "Find Next",
+    label: t("commands.edit.findNext"),
     shortcut: "F3",
-    category: "Edit",
+    category: t("commands.category.edit"),
     menu: { path: ["Edit"], order: 11 },
     handler: () => {
       const ui = useUiStore.getState();
@@ -191,9 +194,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "edit.findPrevious",
-    label: "Find Previous",
+    label: t("commands.edit.findPrevious"),
     shortcut: "Shift+F3",
-    category: "Edit",
+    category: t("commands.category.edit"),
     menu: { path: ["Edit"], order: 12 },
     handler: () => {
       const ui = useUiStore.getState();
@@ -209,9 +212,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "edit.globalSearch",
-    label: "Find in All Files",
+    label: t("commands.edit.globalSearch"),
     shortcut: "Mod+Shift+F",
-    category: "Edit",
+    category: t("commands.category.edit"),
     keywords: ["search", "global"],
     menu: { path: ["Edit"], order: 20, separatorBefore: true },
     handler: () => {
@@ -224,9 +227,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "edit.format",
-    label: "Format Document",
+    label: t("commands.edit.format"),
     shortcut: "Shift+Alt+F",
-    category: "Edit",
+    category: t("commands.category.edit"),
     keywords: ["format", "prettify", "beautify"],
     when: () => {
       const { tabs, activeTabId } = useFileStore.getState();
@@ -243,17 +246,17 @@ export function registerBuiltinCommands(): void {
       const ext = getFileExtension(tab.path);
       const fileType = getFileType(ext);
       if (!canFormat(fileType, ext)) {
-        showToast({ message: "Format not supported for this file type", type: "info" });
+        showToast({ message: t("commands.format.notSupported"), type: "info" });
         return;
       }
       const { result, error } = formatContent(tab.content, fileType, ext);
       if (error) {
-        showToast({ message: `Format failed: ${error}`, type: "error" });
+        showToast({ message: t("commands.format.failed", { error }), type: "error" });
       } else if (result !== tab.content) {
         updateTabContent(tab.id, result);
-        showToast({ message: "Document formatted", type: "success" });
+        showToast({ message: t("commands.format.formatted"), type: "success" });
       } else {
-        showToast({ message: "Already formatted", type: "info" });
+        showToast({ message: t("commands.format.alreadyFormatted"), type: "info" });
       }
     },
   });
@@ -262,18 +265,18 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.toggleSidebar",
-    label: "Toggle Sidebar",
+    label: t("commands.view.toggleSidebar"),
     shortcut: "Mod+B",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 10 },
     handler: () => useUiStore.getState().toggleSidebar(),
   });
 
   r({
     id: "view.toggleTerminal",
-    label: "Toggle Terminal",
+    label: t("commands.view.toggleTerminal"),
     shortcut: "Mod+`",
-    category: "View",
+    category: t("commands.category.view"),
     keywords: ["terminal", "shell", "console"],
     menu: { path: ["View"], order: 14 },
     handler: () => useTerminalStore.getState().togglePanel(),
@@ -281,9 +284,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "terminal.new",
-    label: "New Terminal",
+    label: t("commands.terminal.new"),
     shortcut: "Mod+Shift+`",
-    category: "Terminal",
+    category: t("commands.category.terminal"),
     keywords: ["terminal", "shell", "console", "new"],
     menu: { path: ["Terminal"], order: 10 },
     handler: async () => {
@@ -304,9 +307,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.splitView",
-    label: "Toggle Split View",
+    label: t("commands.view.toggleSplitView"),
     shortcut: "Mod+\\",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 11 },
     handler: () => {
       const { splitView, setSplitView } = useFileStore.getState();
@@ -316,18 +319,18 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.toggleMinimap",
-    label: "Toggle Minimap",
+    label: t("commands.view.toggleMinimap"),
     shortcut: "Mod+Shift+M",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 12 },
     handler: () => useUiStore.getState().toggleMinimap(),
   });
 
   r({
     id: "view.zenMode",
-    label: "Toggle Zen Mode",
+    label: t("commands.view.zenMode"),
     shortcut: "Mod+Shift+Z",
-    category: "View",
+    category: t("commands.category.view"),
     keywords: ["focus", "distraction-free"],
     menu: { path: ["View"], order: 20, separatorBefore: true },
     handler: () => useUiStore.getState().toggleZenMode(),
@@ -335,9 +338,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.fullscreen",
-    label: "Toggle Fullscreen",
+    label: t("commands.view.fullscreen"),
     shortcut: "F11",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 21 },
     handler: async () => {
       const win = getCurrentWindow();
@@ -352,9 +355,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.presentation",
-    label: "Start Presentation",
+    label: t("commands.view.presentation"),
     shortcut: "Mod+Alt+P",
-    category: "View",
+    category: t("commands.category.view"),
     keywords: ["slides", "deck"],
     when: () => {
       const { tabs, activeTabId } = useFileStore.getState();
@@ -372,11 +375,11 @@ export function registerBuiltinCommands(): void {
       const { tabs, activeTabId } = useFileStore.getState();
       const tab = tabs.find((t) => t.id === activeTabId);
       if (!tab) {
-        showToast({ message: "Open a Markdown file to present", type: "info" });
+        showToast({ message: t("commands.presentation.openMarkdown"), type: "info" });
         return;
       }
       if (getFileType(getFileExtension(tab.path)) !== "markdown") {
-        showToast({ message: "Presentation mode is for Markdown files", type: "info" });
+        showToast({ message: t("commands.presentation.markdownOnly"), type: "info" });
         return;
       }
       ui.setPresentationVisible(true);
@@ -385,28 +388,28 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "view.zoomIn",
-    label: "Zoom In",
+    label: t("commands.view.zoomIn"),
     shortcut: "Mod+=",
     additionalShortcuts: ["Mod+Shift+="], // Ctrl++ on most layouts
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 30, separatorBefore: true },
     handler: () => useUiStore.getState().increaseZoom(),
   });
 
   r({
     id: "view.zoomOut",
-    label: "Zoom Out",
+    label: t("commands.view.zoomOut"),
     shortcut: "Mod+-",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 31 },
     handler: () => useUiStore.getState().decreaseZoom(),
   });
 
   r({
     id: "view.zoomReset",
-    label: "Reset Zoom",
+    label: t("commands.view.zoomReset"),
     shortcut: "Mod+0",
-    category: "View",
+    category: t("commands.category.view"),
     menu: { path: ["View"], order: 32 },
     handler: () => useUiStore.getState().resetZoom(),
   });
@@ -415,29 +418,29 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "go.nextTab",
-    label: "Next Tab",
+    label: t("commands.go.nextTab"),
     shortcut: "Ctrl+Tab",
     additionalShortcuts: ["Ctrl+PageDown"],
-    category: "Go",
+    category: t("commands.category.go"),
     menu: { path: ["Go"], order: 10 },
     handler: () => useFileStore.getState().nextTab(),
   });
 
   r({
     id: "go.prevTab",
-    label: "Previous Tab",
+    label: t("commands.go.prevTab"),
     shortcut: "Ctrl+Shift+Tab",
     additionalShortcuts: ["Ctrl+PageUp"],
-    category: "Go",
+    category: t("commands.category.go"),
     menu: { path: ["Go"], order: 11 },
     handler: () => useFileStore.getState().prevTab(),
   });
 
   r({
     id: "go.quickOpen",
-    label: "Quick Open File…",
+    label: t("commands.go.quickOpen"),
     shortcut: "Mod+P",
-    category: "Go",
+    category: t("commands.category.go"),
     keywords: ["files", "fuzzy"],
     menu: { path: ["Go"], order: 20, separatorBefore: true },
     handler: () => useUiStore.getState().setQuickOpenVisible(true),
@@ -445,9 +448,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "go.commandPalette",
-    label: "Command Palette…",
+    label: t("commands.go.commandPalette"),
     shortcut: "Mod+Shift+P",
-    category: "Go",
+    category: t("commands.category.go"),
     keywords: ["commands", "actions"],
     menu: { path: ["Go"], order: 21 },
     handler: () => useUiStore.getState().setCommandPaletteVisible(true),
@@ -457,9 +460,9 @@ export function registerBuiltinCommands(): void {
 
   r({
     id: "help.shortcuts",
-    label: "Keyboard Shortcuts",
+    label: t("commands.help.shortcuts"),
     shortcut: "?",
-    category: "Help",
+    category: t("commands.category.help"),
     menu: { path: ["Help"], order: 10 },
     handler: () => useUiStore.getState().setShortcutsVisible(true),
   });

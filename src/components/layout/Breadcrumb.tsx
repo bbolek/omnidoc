@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useFileStore } from "../../store/fileStore";
 import { useUiStore } from "../../store/uiStore";
 
@@ -41,6 +42,7 @@ function buildSegments(activeTabPath: string, openFolder: string): BreadcrumbSeg
 }
 
 export function Breadcrumb() {
+  const { t } = useTranslation();
   const { folders, tabs, activeTabId } = useFileStore();
   const { setActiveSidebarPanel } = useUiStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
@@ -101,11 +103,11 @@ export function Breadcrumb() {
                 onClick={handleFilenameClick}
                 title={
                   copiedPath === activeTab.path
-                    ? "Copied!"
-                    : `${activeTab.path}\nClick to copy full path`
+                    ? t("layout.breadcrumb.copied")
+                    : t("layout.breadcrumb.clickToCopy", { path: activeTab.path })
                 }
               >
-                {copiedPath === activeTab.path ? "Copied!" : seg.label}
+                {copiedPath === activeTab.path ? t("layout.breadcrumb.copied") : seg.label}
               </button>
             ) : (
               <button

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import i18n from "../i18n";
 import { useFileStore } from "../store/fileStore";
 import { showToast } from "../components/ui/Toast";
 
@@ -24,7 +25,7 @@ export function useFileWatcher(path: string | null, onChanged: () => void) {
       const unlisten = await listen<FileChangedPayload>("file-changed", (event) => {
         if (event.payload.path === path && event.payload.kind !== "other") {
           onChangedRef.current();
-          showToast({ message: "File updated", type: "info" });
+          showToast({ message: i18n.t("plugins.fileUpdated"), type: "info" });
         }
       });
       unlistenFn = unlisten;
@@ -54,7 +55,7 @@ export function useAllFileWatchers() {
           try {
             const content = await invoke<string>("read_file", { path });
             updateTabContent(tab.id, content);
-            showToast({ message: `${tab.name} updated`, type: "info", duration: 2500 });
+            showToast({ message: i18n.t("plugins.tabUpdated", { name: tab.name }), type: "info", duration: 2500 });
           } catch (err) {
             console.error("Failed to reload file:", err);
           }

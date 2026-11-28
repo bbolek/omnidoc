@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import { commandRegistry } from "../../plugins/pluginManager";
 import { formatForDisplay } from "../../commands/shortcut";
@@ -9,31 +10,35 @@ import { formatForDisplay } from "../../commands/shortcut";
 const isMac = navigator.platform.toUpperCase().includes("MAC");
 
 /**
- * Display-only extras for shortcuts that aren't first-class commands —
- * presentation-mode navigation lives in `PresentationMode.tsx` (which owns
+ * Presentation-mode navigation lives in `PresentationMode.tsx` (which owns
  * the keyboard while presenting), so it doesn't go through the registry but
- * is still worth showing in the cheat sheet.
+ * is still worth showing in the cheat sheet. Resolved with translated labels
+ * inside the component (see `staticGroups`).
  */
-const STATIC_GROUPS = [
-  {
-    group: "Presentation",
-    items: [
-      { keys: ["→", "Space"], description: "Next slide" },
-      { keys: ["←"], description: "Previous slide" },
-      { keys: ["Home"], description: "First slide" },
-      { keys: ["End"], description: "Last slide" },
-      { keys: ["Escape"], description: "Exit presentation" },
-    ],
-  },
+const STATIC_GROUP_ITEMS: Array<{ keys: string[]; i18nKey: string }> = [
+  { keys: ["→", "Space"], i18nKey: "ui.shortcuts.nextSlide" },
+  { keys: ["←"], i18nKey: "ui.shortcuts.previousSlide" },
+  { keys: ["Home"], i18nKey: "ui.shortcuts.firstSlide" },
+  { keys: ["End"], i18nKey: "ui.shortcuts.lastSlide" },
+  { keys: ["Escape"], i18nKey: "ui.shortcuts.exitPresentation" },
 ];
 
 /**
- * Preserve the category order from the original hardcoded overlay so the
- * cheat sheet still flows top-down File → Edit → View etc.
+ * Category display order for the cheat sheet (top-down File → Edit → View →
+ * Terminal → Go → Help → Other). Keys resolve at render time because command
+ * categories themselves are translated.
  */
-const CATEGORY_ORDER = ["File", "Edit", "View", "Go", "Help", "Other"];
+const CATEGORY_KEYS = [
+  "commands.category.file",
+  "commands.category.edit",
+  "commands.category.view",
+  "commands.category.terminal",
+  "commands.category.go",
+  "commands.category.help",
+] as const;
 
 export function KeyboardShortcuts() {
+  const { t } = useTranslation();
   const { shortcutsVisible, setShortcutsVisible } = useUiStore();
 
   const commands = useSyncExternalStore(
@@ -56,16 +61,26 @@ export function KeyboardShortcuts() {
     }
     // Sort categories by the canonical order, with unknown categories
     // appended alphabetically at the end.
-    const known = CATEGORY_ORDER.filter((c) => byCategory.has(c));
+    const categoryOrder = [...CATEGORY_KEYS.map((k) => t(k)), t("ui.shortcuts.other")];
+    const known = categoryOrder.filter((c) => byCategory.has(c));
     const unknown = [...byCategory.keys()]
-      .filter((c) => !CATEGORY_ORDER.includes(c))
+      .filter((c) => !categoryOrder.includes(c))
       .sort();
     const ordered = [...known, ...unknown].map((group) => ({
       group,
       items: byCategory.get(group)!,
     }));
-    return [...ordered, ...STATIC_GROUPS];
-  }, [commands]);
+    const staticGroups = [
+      {
+        group: t("ui.shortcuts.presentation"),
+        items: STATIC_GROUP_ITEMS.map((it) => ({
+          keys: it.keys,
+          description: t(it.i18nKey),
+        })),
+      },
+    ];
+    return [...ordered, ...staticGroups];
+  }, [commands, t]);
 
   return createPortal(
     <AnimatePresence>
@@ -94,7 +109,7 @@ export function KeyboardShortcuts() {
               }}
             >
               <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--color-text)" }}>
-                Keyboard Shortcuts
+                {t("ui.shortcuts.title")}
               </h2>
               <button
                 onClick={() => setShortcutsVisible(false)}

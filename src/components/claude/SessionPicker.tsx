@@ -7,6 +7,7 @@ import {
   Check,
 } from "lucide-react";
 import type { SessionMeta } from "../../store/claudeStore";
+import { useTranslation } from "@/i18n";
 
 /**
  * Dropdown that lets the user pick any Claude session (or start a new one).
@@ -28,6 +29,7 @@ export function SessionPicker({
   placement?: "down" | "up";
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -50,8 +52,9 @@ export function SessionPicker({
 
   const active = sessions.find((s) => s.session_id === activeSessionId) ?? null;
   const label = active
-    ? active.ai_title ?? `Session ${active.session_id.slice(0, 8)}`
-    : "Choose Claude session…";
+    ? active.ai_title ??
+      t("claude.sessionFallback", { id: active.session_id.slice(0, 8) })
+    : t("claude.chooseSession");
 
   const filtered = query.trim()
     ? sessions.filter((s) => {
@@ -74,7 +77,7 @@ export function SessionPicker({
         type="button"
         className="claude-picker-button"
         onClick={() => setOpen((o) => !o)}
-        title={active?.session_id ?? "Pick a session"}
+        title={active ? active.session_id : t("claude.pickSession")}
       >
         <Sparkles size={12} />
         <span className="claude-picker-label">{shorten(label, compact ? 20 : 42)}</span>
@@ -85,7 +88,7 @@ export function SessionPicker({
           <input
             type="text"
             className="claude-picker-search"
-            placeholder="Search sessions…"
+            placeholder={t("claude.searchSessions")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -100,16 +103,20 @@ export function SessionPicker({
               }}
             >
               <Plus size={12} />
-              <span>New Claude session</span>
+              <span>{t("claude.newSession")}</span>
             </button>
           )}
           <div className="claude-picker-list">
             {filtered.length === 0 && (
-              <div className="claude-picker-empty">No sessions found.</div>
+              <div className="claude-picker-empty">
+                {t("claude.noSessionsFound")}
+              </div>
             )}
             {filtered.map((s) => {
               const title =
-                s.ai_title ?? s.last_prompt ?? `Session ${s.session_id.slice(0, 8)}`;
+                s.ai_title ??
+                s.last_prompt ??
+                t("claude.sessionFallback", { id: s.session_id.slice(0, 8) });
               const isActive = s.session_id === activeSessionId;
               return (
                 <button

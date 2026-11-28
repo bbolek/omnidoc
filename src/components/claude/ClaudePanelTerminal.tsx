@@ -8,6 +8,7 @@ import {
   spawnClaudeTerminal,
   spawnTerminalForFolder,
 } from "../../store/terminalStore";
+import { useTranslation } from "@/i18n";
 
 const MIN_HEIGHT = 120;
 const MAX_HEIGHT = 720;
@@ -28,6 +29,7 @@ export function ClaudePanelTerminal({
   sessionId: string | null;
   cwd: string | null;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [terminalId, setTerminalId] = useState<string | null>(null);
   const [spawning, setSpawning] = useState(false);
@@ -143,7 +145,7 @@ export function ClaudePanelTerminal({
         <div
           className="claude-panel-term-resize"
           onMouseDown={onResizeStart}
-          title="Drag to resize"
+          title={t("claude.dragToResize")}
         />
       )}
       <div className="claude-panel-term-head">
@@ -151,11 +153,11 @@ export function ClaudePanelTerminal({
           type="button"
           className="claude-panel-term-toggle"
           onClick={() => setOpen((v) => !v)}
-          title={open ? "Collapse terminal" : "Expand terminal"}
+          title={open ? t("claude.collapseTerminal") : t("claude.expandTerminal")}
         >
           {open ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
           <TerminalSquare size={12} />
-          <span>Terminal</span>
+          <span>{t("claude.terminal")}</span>
         </button>
         <span className="claude-panel-term-spacer" />
         {terminalId ? (
@@ -163,7 +165,7 @@ export function ClaudePanelTerminal({
             type="button"
             className="claude-panel-term-action"
             onClick={close}
-            title="Close terminal"
+            title={t("claude.closeTerminal")}
           >
             <X size={11} />
           </button>
@@ -174,7 +176,11 @@ export function ClaudePanelTerminal({
               className="claude-panel-term-action"
               onClick={startShell}
               disabled={spawning}
-              title={cwd ? `Open shell in ${cwd}` : "Open shell"}
+              title={
+                cwd
+                  ? t("claude.openShellIn", { cwd })
+                  : t("claude.openShell")
+              }
             >
               shell
             </button>
@@ -183,7 +189,11 @@ export function ClaudePanelTerminal({
               className="claude-panel-term-action primary"
               onClick={startClaude}
               disabled={spawning || !sessionId}
-              title={sessionId ? "Resume this Claude session" : "No session"}
+              title={
+                sessionId
+                  ? t("claude.resumeSession")
+                  : t("claude.noSession")
+              }
             >
               <Play size={10} /> claude
             </button>
@@ -196,7 +206,7 @@ export function ClaudePanelTerminal({
             <TerminalView terminalId={terminalId} active />
           ) : (
             <div className="claude-panel-term-hint">
-              Start a terminal to interact with this session directly.
+              {t("claude.termHint")}
               <div className="claude-panel-term-hint-actions">
                 <button
                   type="button"
@@ -204,7 +214,7 @@ export function ClaudePanelTerminal({
                   onClick={startClaude}
                   disabled={spawning || !sessionId}
                 >
-                  <Play size={11} /> Resume with claude
+                  <Play size={11} /> {t("claude.resumeWithClaude")}
                 </button>
                 <button
                   type="button"
@@ -212,7 +222,7 @@ export function ClaudePanelTerminal({
                   onClick={startShell}
                   disabled={spawning}
                 >
-                  Plain shell
+                  {t("claude.plainShell")}
                 </button>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { ChevronRight, Folder, FolderOpen, PackageOpen } from "lucide-react";
 import type { Tab } from "../../types";
 import { formatFileSize, getFileExtension, getFileName } from "../../utils/fileUtils";
 import { FileIcon } from "../ui/FileIcon";
+import { useTranslation } from "@/i18n";
 
 interface ExtractResult {
   files: number;
@@ -42,6 +43,7 @@ interface TreeNode {
  * yet — they would each require an additional Rust crate.
  */
 export function ArchiveViewer({ tab }: Props) {
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<ArchiveEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,6 +53,7 @@ export function ArchiveViewer({ tab }: Props) {
 
   const ext = getFileExtension(tab.path);
   const fileName = getFileName(tab.path);
+  const failedPrefix = t("viewerA.extractFailedPrefix");
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +97,7 @@ export function ArchiveViewer({ tab }: Props) {
   if (loading) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        Reading archive…
+        {t("viewerA.readingArchive")}
       </div>
     );
   }
@@ -102,7 +105,7 @@ export function ArchiveViewer({ tab }: Props) {
   if (error) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-        Failed to open archive: {error}
+        {t("viewerA.failedToOpenArchive", { error })}
       </div>
     );
   }
@@ -123,7 +126,7 @@ export function ArchiveViewer({ tab }: Props) {
     const dest = await openDialog({
       directory: true,
       multiple: false,
-      title: `Extract ${fileName} to…`,
+      title: t("viewerA.extractDialogTitle", { fileName }),
     });
     if (typeof dest !== "string") return;
     setExtracting(true);
@@ -134,13 +137,17 @@ export function ArchiveViewer({ tab }: Props) {
         destDir: dest,
       });
       setExtractStatus(
-        `Extracted ${result.files} file${result.files === 1 ? "" : "s"}` +
-          (result.dirs ? ` and ${result.dirs} folder${result.dirs === 1 ? "" : "s"}` : "") +
-          ` to ${result.destination}`
+        t("viewerA.extractedFiles", { count: result.files }) +
+          (result.dirs
+            ? " " + t("viewerA.extractedFolders", { count: result.dirs })
+            : "") +
+          " " + t("viewerA.extractedTo", { destination: result.destination })
       );
     } catch (err) {
       setExtractStatus(
-        `Extract failed: ${err instanceof Error ? err.message : String(err)}`
+        t("viewerA.extractFailed", {
+          error: err instanceof Error ? err.message : String(err),
+        })
       );
     } finally {
       setExtracting(false);
@@ -169,7 +176,7 @@ export function ArchiveViewer({ tab }: Props) {
         <button
           onClick={handleExtract}
           disabled={extracting}
-          title="Extract archive to a folder…"
+          title={t("viewerA.extractTitle")}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -186,7 +193,7 @@ export function ArchiveViewer({ tab }: Props) {
           }}
         >
           <PackageOpen size={12} />
-          {extracting ? "Extracting…" : "Extract"}
+          {extracting ? t("viewerA.extracting") : t("viewerA.extract")}
         </button>
         <span
           title={fileName}
@@ -203,17 +210,23 @@ export function ArchiveViewer({ tab }: Props) {
         <span style={{ marginLeft: "auto", display: "flex", gap: 12 }}>
           {totals && (
             <>
-              <span>{totals.files} file{totals.files === 1 ? "" : "s"}</span>
-              <span>{totals.dirs} folder{totals.dirs === 1 ? "" : "s"}</span>
-              <span>{formatFileSize(totals.size)} uncompressed</span>
+              <span>{t("viewerA.filesCount", { count: totals.files })}</span>
+              <span>{t("viewerA.foldersCount", { count: totals.dirs })}</span>
+              <span>
+                {formatFileSize(totals.size)} {t("viewerA.uncompressed")}
+              </span>
               {totals.size > 0 && (
                 <span>
-                  {Math.round((totals.compressed / totals.size) * 100)}% ratio
+                  {t("viewerA.compressionRatio", {
+                    percent: Math.round((totals.compressed / totals.size) * 100),
+                  })}
                 </span>
               )}
             </>
           )}
-          <span style={{ textTransform: "uppercase" }}>{ext || "archive"}</span>
+          <span style={{ textTransform: "uppercase" }}>
+            {ext || t("viewerA.archiveFallback")}
+          </span>
         </span>
       </div>
 
@@ -223,7 +236,7 @@ export function ArchiveViewer({ tab }: Props) {
           style={{
             padding: "6px 12px",
             fontSize: 12,
-            color: extractStatus.startsWith("Extract failed")
+            color: extractStatus.startsWith(failedPrefix)
               ? "var(--color-danger, #cf222e)"
               : "var(--color-text)",
             background: "var(--color-bg-subtle)",

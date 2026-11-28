@@ -1,4 +1,5 @@
 import { useRef, useCallback } from "react";
+import { useTranslation } from "../../i18n";
 import { useUiStore } from "../../store/uiStore";
 import { useFileStore } from "../../store/fileStore";
 import { FileTree } from "../sidebar/FileTree";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function Sidebar({ position }: Props) {
+  const { t } = useTranslation();
   const { activeSidebarPanel, sidebarWidth, setSidebarWidth } = useUiStore();
   const { tabs, activeTabId } = useFileStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
@@ -52,16 +54,16 @@ export function Sidebar({ position }: Props) {
   );
 
   const panelTitles: Record<string, string> = {
-    tree: "Explorer",
-    toc: "Contents",
-    recent: "Recent",
-    search: "Search",
-    git: "Git",
-    frontmatter: "Frontmatter",
-    tags: "Tags",
+    tree: t("layout.sidebar.explorer"),
+    toc: t("layout.sidebar.contents"),
+    recent: t("layout.sidebar.recent"),
+    search: t("layout.sidebar.search"),
+    git: t("layout.sidebar.git"),
+    frontmatter: t("layout.sidebar.frontmatter"),
+    tags: t("layout.sidebar.tags"),
   };
 
-  const headerTitle = panelTitles[activeSidebarPanel] ?? "Explorer";
+  const headerTitle = panelTitles[activeSidebarPanel] ?? t("layout.sidebar.explorer");
 
   return (
     <div
@@ -76,24 +78,24 @@ export function Sidebar({ position }: Props) {
             contained inline notice instead of propagating to the top-level
             boundary and blanking the app. */}
         {activeSidebarPanel === "tree" && (
-          <ErrorBoundary label="Explorer"><FileTree /></ErrorBoundary>
+          <ErrorBoundary label={t("layout.sidebar.explorer")}><FileTree /></ErrorBoundary>
         )}
         {activeSidebarPanel === "toc" && (
-          <ErrorBoundary label="Contents">
+          <ErrorBoundary label={t("layout.sidebar.contents")}>
             <TOCPanel content={activeTab?.content ?? ""} />
           </ErrorBoundary>
         )}
         {activeSidebarPanel === "recent" && (
-          <ErrorBoundary label="Recent"><RecentFiles /></ErrorBoundary>
+          <ErrorBoundary label={t("layout.sidebar.recent")}><RecentFiles /></ErrorBoundary>
         )}
         {activeSidebarPanel === "search" && (
-          <ErrorBoundary label="Search"><GlobalSearchPanel /></ErrorBoundary>
+          <ErrorBoundary label={t("layout.sidebar.search")}><GlobalSearchPanel /></ErrorBoundary>
         )}
         {activeSidebarPanel === "git" && (
-          <ErrorBoundary label="Git"><GitPanel /></ErrorBoundary>
+          <ErrorBoundary label={t("layout.sidebar.git")}><GitPanel /></ErrorBoundary>
         )}
         {activeSidebarPanel === "frontmatter" && (
-          <ErrorBoundary label="Frontmatter">
+          <ErrorBoundary label={t("layout.sidebar.frontmatter")}>
             <FrontmatterPanel
               tabId={activeTab?.id ?? null}
               content={activeTab?.content ?? ""}
@@ -101,7 +103,7 @@ export function Sidebar({ position }: Props) {
           </ErrorBoundary>
         )}
         {activeSidebarPanel === "tags" && (
-          <ErrorBoundary label="Tags"><TagPanel /></ErrorBoundary>
+          <ErrorBoundary label={t("layout.sidebar.tags")}><TagPanel /></ErrorBoundary>
         )}
       </div>
 
