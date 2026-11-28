@@ -15,13 +15,13 @@ const isMac = navigator.platform.toUpperCase().includes("MAC");
  * is still worth showing in the cheat sheet. Resolved with translated labels
  * inside the component (see `staticGroups`).
  */
-const STATIC_GROUP_ITEMS: Array<{ keys: string[]; i18nKey: string }> = [
-  { keys: ["→", "Space"], i18nKey: "ui.shortcuts.nextSlide" },
-  { keys: ["←"], i18nKey: "ui.shortcuts.previousSlide" },
-  { keys: ["Home"], i18nKey: "ui.shortcuts.firstSlide" },
-  { keys: ["End"], i18nKey: "ui.shortcuts.lastSlide" },
-  { keys: ["Escape"], i18nKey: "ui.shortcuts.exitPresentation" },
-];
+const STATIC_GROUP_ITEMS = [
+  { keys: ["→", "Space"], i18nKey: "shortcuts.nextSlide" },
+  { keys: ["←"], i18nKey: "shortcuts.previousSlide" },
+  { keys: ["Home"], i18nKey: "shortcuts.firstSlide" },
+  { keys: ["End"], i18nKey: "shortcuts.lastSlide" },
+  { keys: ["Escape"], i18nKey: "shortcuts.exitPresentation" },
+] as const satisfies Array<{ keys: string[]; i18nKey: string }>;
 
 /**
  * Category display order for the cheat sheet (top-down File → Edit → View →
@@ -29,16 +29,18 @@ const STATIC_GROUP_ITEMS: Array<{ keys: string[]; i18nKey: string }> = [
  * categories themselves are translated.
  */
 const CATEGORY_KEYS = [
-  "commands.category.file",
-  "commands.category.edit",
-  "commands.category.view",
-  "commands.category.terminal",
-  "commands.category.go",
-  "commands.category.help",
+  "category.file",
+  "category.edit",
+  "category.view",
+  "category.terminal",
+  "category.go",
+  "category.help",
 ] as const;
 
 export function KeyboardShortcuts() {
-  const { t } = useTranslation();
+  // ui = cheat-sheet chrome, commands = per-command categories.
+  const { t } = useTranslation("ui");
+  const { t: tc } = useTranslation("commands");
   const { shortcutsVisible, setShortcutsVisible } = useUiStore();
 
   const commands = useSyncExternalStore(
@@ -61,7 +63,7 @@ export function KeyboardShortcuts() {
     }
     // Sort categories by the canonical order, with unknown categories
     // appended alphabetically at the end.
-    const categoryOrder = [...CATEGORY_KEYS.map((k) => t(k)), t("ui.shortcuts.other")];
+    const categoryOrder = [...CATEGORY_KEYS.map((k) => tc(k)), t("shortcuts.other")];
     const known = categoryOrder.filter((c) => byCategory.has(c));
     const unknown = [...byCategory.keys()]
       .filter((c) => !categoryOrder.includes(c))
@@ -72,7 +74,7 @@ export function KeyboardShortcuts() {
     }));
     const staticGroups = [
       {
-        group: t("ui.shortcuts.presentation"),
+        group: t("shortcuts.presentation"),
         items: STATIC_GROUP_ITEMS.map((it) => ({
           keys: it.keys,
           description: t(it.i18nKey),
@@ -80,7 +82,7 @@ export function KeyboardShortcuts() {
       },
     ];
     return [...ordered, ...staticGroups];
-  }, [commands, t]);
+  }, [commands, t, tc]);
 
   return createPortal(
     <AnimatePresence>
@@ -109,7 +111,7 @@ export function KeyboardShortcuts() {
               }}
             >
               <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--color-text)" }}>
-                {t("ui.shortcuts.title")}
+                {t("shortcuts.title")}
               </h2>
               <button
                 onClick={() => setShortcutsVisible(false)}
@@ -161,3 +163,4 @@ export function KeyboardShortcuts() {
     document.body
   );
 }
+

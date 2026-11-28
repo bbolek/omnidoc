@@ -64,7 +64,7 @@ function JsonPrimitive({ value, colors }: { value: string | number | boolean | n
 }
 
 function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const colors = useColors();
   const isArray = Array.isArray(value);
   const isObject = value !== null && typeof value === "object" && !isArray;
@@ -82,8 +82,8 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
   const closeBracket = isArray ? "]" : "}";
   const comma = isLast ? "" : ",";
   const countLabel = isArray
-    ? t("viewerA.itemsCount", { count: entries.length })
-    : t("viewerA.keysCount", { count: entries.length });
+    ? t("itemsCount", { count: entries.length })
+    : t("keysCount", { count: entries.length });
 
   const keyEl = keyName !== undefined && (
     <span>
@@ -119,7 +119,7 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
         <button
           className="jt-toggle"
           onClick={() => setExpanded(true)}
-          title={t("viewerA.expand")}
+          title={t("expand")}
         >
           <ChevronRight size={10} className="jt-chevron" />
           <span style={{ color: colors.bracket }}>{openBracket}</span>
@@ -138,7 +138,7 @@ function JsonNode({ value, keyName, isLast = true, depth = 0 }: NodeProps) {
         <button
           className="jt-toggle"
           onClick={() => setExpanded(false)}
-          title={t("viewerA.collapse")}
+          title={t("collapse")}
         >
           <ChevronDown size={10} className="jt-chevron" />
           <span style={{ color: colors.bracket }}>{openBracket}</span>

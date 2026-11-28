@@ -25,7 +25,7 @@ export function useFileWatcher(path: string | null, onChanged: () => void) {
       const unlisten = await listen<FileChangedPayload>("file-changed", (event) => {
         if (event.payload.path === path && event.payload.kind !== "other") {
           onChangedRef.current();
-          showToast({ message: i18n.t("plugins.fileUpdated"), type: "info" });
+          showToast({ message: i18n.t("fileUpdated"), type: "info" });
         }
       });
       unlistenFn = unlisten;
@@ -55,7 +55,7 @@ export function useAllFileWatchers() {
           try {
             const content = await invoke<string>("read_file", { path });
             updateTabContent(tab.id, content);
-            showToast({ message: i18n.t("plugins.tabUpdated", { name: tab.name }), type: "info", duration: 2500 });
+            showToast({ message: i18n.t("tabUpdated", { name: tab.name }), type: "info", duration: 2500 });
           } catch (err) {
             console.error("Failed to reload file:", err);
           }

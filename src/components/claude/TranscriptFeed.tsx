@@ -32,7 +32,7 @@ export function TranscriptFeed({
   live: boolean;
   activity: SessionActivity;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [query, setQuery] = useState("");
   const [showThinking, setShowThinking] = useState(false);
   const [showSidechain, setShowSidechain] = useState(true);
@@ -122,7 +122,7 @@ export function TranscriptFeed({
           <Search size={12} />
           <input
             type="text"
-            placeholder={t("claude.filterTranscript")}
+            placeholder={t("filterTranscript")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -131,19 +131,19 @@ export function TranscriptFeed({
           type="button"
           className={`claude-feed-toggle${showThinking ? " active" : ""}`}
           onClick={() => setShowThinking((v) => !v)}
-          title={t("claude.toggleThinkingBlocks")}
+          title={t("toggleThinkingBlocks")}
         >
           {showThinking ? <Eye size={12} /> : <EyeOff size={12} />}
-          <span>{t("claude.thinkingToggle")}</span>
+          <span>{t("thinkingToggle")}</span>
         </button>
         <button
           type="button"
           className={`claude-feed-toggle${showSidechain ? " active" : ""}`}
           onClick={() => setShowSidechain((v) => !v)}
-          title={t("claude.toggleSubAgentThreads")}
+          title={t("toggleSubAgentThreads")}
         >
           {showSidechain ? <Bot size={12} /> : <UserIcon size={12} />}
-          <span>{t("claude.agents")}</span>
+          <span>{t("agents")}</span>
         </button>
       </div>
 
@@ -151,9 +151,9 @@ export function TranscriptFeed({
         <div className="claude-feed-empty">
           {renderable.length === 0
             ? live
-              ? t("claude.listeningFirstMessage")
-              : t("claude.noEntriesYet")
-            : t("claude.noEntriesMatchFilter")}
+              ? t("listeningFirstMessage")
+              : t("noEntriesYet")
+            : t("noEntriesMatchFilter")}
         </div>
       ) : (
         <Virtuoso
@@ -234,9 +234,9 @@ export function TranscriptFeed({
               align: "end",
             });
           }}
-          title={t("claude.jumpToLatest")}
+          title={t("jumpToLatest")}
         >
-          <ChevronDown size={13} /> {t("claude.latest")}
+          <ChevronDown size={13} /> {t("latest")}
         </button>
       )}
     </div>
@@ -266,7 +266,7 @@ function SubAgentThread({
   live?: boolean;
   currentTool?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(true);
   const now = useNow();
   // Publish the thread's accent/tint as custom properties so descendants
@@ -294,7 +294,7 @@ function SubAgentThread({
         <span className="claude-sidechain-title">
           {taskInput?.subagent_type
             ? `${taskInput.subagent_type}`
-            : t("claude.subAgent")}
+            : t("subAgent")}
         </span>
         {taskInput?.description && (
           <span className="claude-sidechain-desc">{taskInput.description}</span>
@@ -302,7 +302,7 @@ function SubAgentThread({
         {live && currentTool && (
           <span
             className="claude-sidechain-tool"
-            title={t("claude.runningToolTitle", { tool: currentTool })}
+            title={t("runningToolTitle", { tool: currentTool })}
           >
             <Zap size={10} /> {currentTool}
           </span>
@@ -310,9 +310,9 @@ function SubAgentThread({
         {live && (
           <span
             className="claude-sidechain-live"
-            title={t("claude.activeSubAgent")}
+            title={t("activeSubAgent")}
           >
-            {t("claude.live")}
+            {t("live")}
           </span>
         )}
         {duration && (
@@ -320,11 +320,11 @@ function SubAgentThread({
             className="claude-sidechain-duration"
             title={
               startedAt
-                ? `${t("claude.startedAt", {
+                ? `${t("startedAt", {
                     time: new Date(startedAt).toLocaleString(),
                   })}${
                     endedAt
-                      ? t("claude.endedAt", {
+                      ? t("endedAt", {
                           time: new Date(endedAt).toLocaleString(),
                         })
                       : ""
@@ -336,7 +336,7 @@ function SubAgentThread({
           </span>
         )}
         <span className="claude-sidechain-count">
-          {t("claude.msgCount", { count: entries.length })}
+          {t("msgCount", { count: entries.length })}
         </span>
       </button>
       {open && (

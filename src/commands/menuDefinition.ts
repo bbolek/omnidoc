@@ -31,11 +31,13 @@ export interface MenuTree {
   items: MenuNode[];
 }
 
-const t = (key: string) => i18n.t(key);
+// Fixed translators keep key literals type-checked at every call site below.
+const cmdT = i18n.getFixedT(null, "commands");
+const menuT = i18n.getFixedT(null, "menu");
 
 export const APP_MENU: MenuTree[] = [
   {
-    label: t("commands.category.file"),
+    label: cmdT("category.file"),
     mnemonic: "F",
     items: [
       { kind: "command", id: "file.openFile" },
@@ -44,7 +46,7 @@ export const APP_MENU: MenuTree[] = [
       { kind: "separator" },
       {
         kind: "submenu",
-        label: t("menu.openRecent"),
+        label: menuT("openRecent"),
         items: [{ kind: "dynamic", source: "recentFiles" }],
       },
       { kind: "separator" },
@@ -58,7 +60,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: t("commands.category.edit"),
+    label: cmdT("category.edit"),
     mnemonic: "E",
     items: [
       { kind: "command", id: "edit.find" },
@@ -71,7 +73,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: t("commands.category.view"),
+    label: cmdT("category.view"),
     mnemonic: "V",
     items: [
       { kind: "command", id: "view.toggleSidebar" },
@@ -88,7 +90,7 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: t("commands.category.go"),
+    label: cmdT("category.go"),
     mnemonic: "G",
     items: [
       { kind: "command", id: "go.nextTab" },
@@ -99,8 +101,10 @@ export const APP_MENU: MenuTree[] = [
     ],
   },
   {
-    label: t("commands.category.help"),
+    label: cmdT("category.help"),
     mnemonic: "H",
     items: [{ kind: "command", id: "help.shortcuts" }],
   },
 ];
+
+

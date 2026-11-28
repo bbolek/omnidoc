@@ -38,6 +38,35 @@ import zhViewerA from "./locales/zh/viewerA";
 import zhViewerB from "./locales/zh/viewerB";
 import zhWelcome from "./locales/zh/welcome";
 
+/**
+ * One namespace per module — the standard i18next layout. Components pick
+ * their catalog with `useTranslation("<ns>")` (or an array for cross-module
+ * files) and use short, unprefixed keys.
+ */
+export const namespaces = [
+  "app",
+  "claude",
+  "commands",
+  "common",
+  "editor",
+  "layout",
+  "menu",
+  "plugins",
+  "search",
+  "sidebarA",
+  "sidebarB",
+  "terminal",
+  "ui",
+  "viewerA",
+  "viewerB",
+  "welcome",
+] as const;
+
+export type AppNamespace = (typeof namespaces)[number];
+
+/** Catalog used when a component asks for no explicit namespace. */
+export const defaultNS: AppNamespace = "common";
+
 export const SUPPORTED_LANGUAGES = ["en", "zh"] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
@@ -67,55 +96,46 @@ export async function detectSystemLanguage(): Promise<AppLanguage> {
 }
 
 /**
- * Every module catalog is flattened into the single default `translation`
- * namespace: keys are already fully prefixed ("welcome.tagline"), components
- * call `useTranslation()` without an explicit ns, and `keySeparator: false`
- * below keeps the dots literal instead of creating nested objects.
+ * Resources are typed (`as const`) and registered via `CustomTypeOptions`
+ * (see `src/types/i18next.d.ts`), so `t()` validates keys and interpolations
+ * at compile time.
  */
-function flatten(...catalogs: Array<Record<string, string>>): Record<string, string> {
-  return Object.assign({}, ...catalogs);
-}
-
-const resources = {
+export const resources = {
   en: {
-    translation: flatten(
-      enApp,
-      enClaude,
-      enCommands,
-      enCommon,
-      enEditor,
-      enLayout,
-      enMenu,
-      enPlugins,
-      enSearch,
-      enSidebarA,
-      enSidebarB,
-      enTerminal,
-      enUi,
-      enViewerA,
-      enViewerB,
-      enWelcome,
-    ),
+    app: enApp,
+    claude: enClaude,
+    commands: enCommands,
+    common: enCommon,
+    editor: enEditor,
+    layout: enLayout,
+    menu: enMenu,
+    plugins: enPlugins,
+    search: enSearch,
+    sidebarA: enSidebarA,
+    sidebarB: enSidebarB,
+    terminal: enTerminal,
+    ui: enUi,
+    viewerA: enViewerA,
+    viewerB: enViewerB,
+    welcome: enWelcome,
   },
   zh: {
-    translation: flatten(
-      zhApp,
-      zhClaude,
-      zhCommands,
-      zhCommon,
-      zhEditor,
-      zhLayout,
-      zhMenu,
-      zhPlugins,
-      zhSearch,
-      zhSidebarA,
-      zhSidebarB,
-      zhTerminal,
-      zhUi,
-      zhViewerA,
-      zhViewerB,
-      zhWelcome,
-    ),
+    app: zhApp,
+    claude: zhClaude,
+    commands: zhCommands,
+    common: zhCommon,
+    editor: zhEditor,
+    layout: zhLayout,
+    menu: zhMenu,
+    plugins: zhPlugins,
+    search: zhSearch,
+    sidebarA: zhSidebarA,
+    sidebarB: zhSidebarB,
+    terminal: zhTerminal,
+    ui: zhUi,
+    viewerA: zhViewerA,
+    viewerB: zhViewerB,
+    welcome: zhWelcome,
   },
 } as const;
 
@@ -132,10 +152,13 @@ export async function initI18n(): Promise<AppLanguage> {
     resources,
     lng,
     fallbackLng: "en",
-    // Keys are flat, dot-separated strings ("menu.file.openFile"); keep the
-    // dots literal instead of treating them as namespace/ nesting separators.
+    supportedLngs: SUPPORTED_LANGUAGES,
+    ns: namespaces,
+    defaultNS,
+    // Keys inside a namespace may still contain dots ("status.lines"), so keep
+    // them literal; namespaces are addressed explicitly per component.
     keySeparator: false,
-    nsSeparator: false,
+    nsSeparator: ":",
     interpolation: { escapeValue: false },
     returnEmptyString: false,
   });

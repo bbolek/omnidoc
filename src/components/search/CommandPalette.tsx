@@ -72,7 +72,7 @@ function useCommandList(): DisplayCommand[] {
 }
 
 export function CommandPalette() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("search");
   const visible = useUiStore((s) => s.commandPaletteVisible);
   const setVisible = useUiStore((s) => s.setCommandPaletteVisible);
 
@@ -202,7 +202,7 @@ export function CommandPalette() {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
                 onKeyDown={onKey}
-                placeholder={t("search.typeCommand")}
+                placeholder={t("typeCommand")}
                 style={{
                   flex: 1,
                   background: "none",
@@ -225,7 +225,7 @@ export function CommandPalette() {
                     textAlign: "center",
                   }}
                 >
-                  {t("search.noMatchingCommands")}
+                  {t("noMatchingCommands")}
                 </div>
               ) : (
                 items.map((cmd, idx) => (
@@ -299,9 +299,9 @@ export function CommandPalette() {
                 color: "var(--color-text-muted)",
               }}
             >
-              <span>{t("search.navigateHint")}</span>
-              <span>{t("search.runHint")}</span>
-              <span>{t("search.closeHint")}</span>
+              <span>{t("navigateHint")}</span>
+              <span>{t("runHint")}</span>
+              <span>{t("closeHint")}</span>
             </div>
           </motion.div>
         </>

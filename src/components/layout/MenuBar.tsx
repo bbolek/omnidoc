@@ -46,7 +46,7 @@ function resolveItems(
   const byId = new Map(commands.map((c) => [c.id, c]));
   const out: ResolvedItem[] = [];
   // Resolve user-facing strings once per resolution pass.
-  const noRecentLabel = i18n.t("menu.noRecentFiles");
+  const noRecentLabel = i18n.t("noRecentFiles");
 
   for (const node of nodes) {
     if (node.kind === "separator") {

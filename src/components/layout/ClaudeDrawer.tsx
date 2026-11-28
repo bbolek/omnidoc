@@ -14,7 +14,7 @@ import { ErrorBoundary } from "../ui/ErrorBoundary";
  * show/hide animation via Framer Motion; this component is just the chrome.
  */
 export function ClaudeDrawer() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("layout");
   const width = useUiStore((s) => s.claudeDrawerWidth);
   const setWidth = useUiStore((s) => s.setClaudeDrawerWidth);
   const setVisible = useUiStore((s) => s.setClaudeDrawerVisible);
@@ -57,17 +57,17 @@ export function ClaudeDrawer() {
       <div
         className="claude-drawer-resize"
         onMouseDown={onMouseDown}
-        title={t("layout.drawer.dragToResize")}
+        title={t("drawer.dragToResize")}
       />
 
       <div className="claude-drawer-header">
-        <span className="claude-drawer-title">{t("layout.drawer.claude")}</span>
+        <span className="claude-drawer-title">{t("drawer.claude")}</span>
         <span style={{ flex: 1 }} />
         <button
           type="button"
           className="claude-drawer-close"
           onClick={() => setVisible(false)}
-          title={t("layout.drawer.close")}
+          title={t("drawer.close")}
         >
           <X size={13} />
         </button>

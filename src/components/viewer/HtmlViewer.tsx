@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function HtmlViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const { themeName } = useThemeStore();
   const [mode, setMode] = useState<ViewMode>("preview");
   const [sourceHtml, setSourceHtml] = useState("");
@@ -46,7 +46,7 @@ export function HtmlViewer({ tab }: Props) {
       >
         {mode === "edit" && tab.isDirty && (
           <span style={{ fontSize: 12, color: "var(--color-accent)", marginRight: "auto" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
@@ -59,7 +59,7 @@ export function HtmlViewer({ tab }: Props) {
         <iframe
           srcDoc={tab.content}
           style={{ flex: 1, border: "none", width: "100%", background: "#fff" }}
-          title={t("viewerA.htmlPreview")}
+          title={t("htmlPreview")}
         />
       ) : sourceHtml ? (
         <div className="code-viewer selectable fade-in" style={{ flex: 1, overflowY: "auto" }}>

@@ -241,7 +241,7 @@ export function MessageCard({
   sidechainAccent,
   showThinking = false,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const role = entry.message?.role ?? (entry.type === "user" ? "user" : entry.type === "assistant" ? "assistant" : "system");
   const model = entry.message?.model;
   const ts = entry.timestamp ? new Date(entry.timestamp) : null;
@@ -284,7 +284,7 @@ export function MessageCard({
           <RoleIcon size={12} />
         </div>
         <span className="claude-msg-role">
-          {isSidechain ? t("claude.subAgent") : role}
+          {isSidechain ? t("subAgent") : role}
         </span>
         {model && isAssistant && (
           <span className="claude-msg-model" title={model}>{shortModel(model)}</span>
@@ -307,7 +307,7 @@ export function MessageCard({
       </div>
       <div className="claude-msg-body">
         {blocks.length === 0 && (
-          <span className="claude-msg-empty">{t("claude.noContent")}</span>
+          <span className="claude-msg-empty">{t("noContent")}</span>
         )}
         {blocks.map((b, i) => (
           <Block key={i} block={b} toolResults={toolResults} showThinking={showThinking} />
@@ -333,7 +333,7 @@ function Block({
   toolResults: ToolResultMap;
   showThinking: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   switch (block.type) {
     case "text": {
       const text = (block as TextBlock).text ?? "";
@@ -361,7 +361,7 @@ function Block({
     case "image":
       return (
         <div className="claude-inline-chip">
-          <em>{t("claude.imagePlaceholder")}</em>
+          <em>{t("imagePlaceholder")}</em>
         </div>
       );
     default:
@@ -374,7 +374,7 @@ function Block({
 }
 
 function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(startOpen);
   if (!text.trim()) return null;
   return (
@@ -386,9 +386,9 @@ function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: bool
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         <Brain size={11} />
-        <span>{t("claude.thinkingLabel")}</span>
+        <span>{t("thinkingLabel")}</span>
         <span className="claude-thinking-count">
-          {t("claude.words", { count: approxWords(text) })}
+          {t("words", { count: approxWords(text) })}
         </span>
       </button>
       {open && <div className="claude-thinking-body">{linkifyText(text)}</div>}
@@ -397,7 +397,7 @@ function ThinkingDisclosure({ text, startOpen }: { text: string; startOpen: bool
 }
 
 function ToolResultView({ content, isError }: { content: unknown; isError: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(false);
   const preview = renderPreview(content);
   return (
@@ -408,7 +408,7 @@ function ToolResultView({ content, isError }: { content: unknown; isError: boole
         onClick={() => setOpen((o) => !o)}
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-        <span>{isError ? t("claude.error") : t("claude.result")}</span>
+        <span>{isError ? t("error") : t("result")}</span>
         <span className="claude-tool-result-preview">{shorten(preview, 90)}</span>
       </button>
       {open && (

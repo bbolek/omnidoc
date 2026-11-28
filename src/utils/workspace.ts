@@ -23,7 +23,7 @@ export async function saveWorkspace(): Promise<void> {
     WORKSPACE_EXT;
 
   const target = await save({
-    filters: [{ name: i18n.t("plugins.workspaceDialogName"), extensions: ["json"] }],
+    filters: [{ name: i18n.t("workspaceDialogName"), extensions: ["json"] }],
     defaultPath: defaultName,
   });
   if (!target) return;
@@ -48,7 +48,7 @@ export async function saveWorkspace(): Promise<void> {
   } catch (err) {
     console.error("Failed to save workspace:", err);
     window.alert(
-      i18n.t("plugins.saveWorkspaceFailed", {
+      i18n.t("saveWorkspaceFailed", {
         error: err instanceof Error ? err.message : String(err),
       }),
     );
@@ -61,7 +61,7 @@ export async function saveWorkspace(): Promise<void> {
  */
 export async function openWorkspace(): Promise<void> {
   const selected = await open({
-    filters: [{ name: i18n.t("plugins.workspaceDialogName"), extensions: ["json"] }],
+    filters: [{ name: i18n.t("workspaceDialogName"), extensions: ["json"] }],
     multiple: false,
   });
   if (typeof selected !== "string") return;
@@ -70,13 +70,13 @@ export async function openWorkspace(): Promise<void> {
     const raw = await invoke<string>("read_file", { path: selected });
     const parsed = JSON.parse(raw) as WorkspaceFile;
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.folders)) {
-      throw new Error(i18n.t("plugins.notValidWorkspaceFile"));
+      throw new Error(i18n.t("notValidWorkspaceFile"));
     }
     await useFileStore.getState().loadWorkspaceState(parsed);
   } catch (err) {
     console.error("Failed to open workspace:", err);
     window.alert(
-      i18n.t("plugins.openWorkspaceFailed", {
+      i18n.t("openWorkspaceFailed", {
         error: err instanceof Error ? err.message : String(err),
       }),
     );

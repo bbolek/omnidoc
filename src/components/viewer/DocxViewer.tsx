@@ -17,7 +17,7 @@ const CONTAINER_PADDING = 24;
  * into our container.
  */
 export function DocxViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,12 +89,12 @@ export function DocxViewer({ tab }: Props) {
       >
         {loading && (
           <div style={{ color: "var(--color-text-muted)", padding: 24, fontSize: 13 }}>
-            {t("viewerA.loadingDocument")}
+            {t("loadingDocument")}
           </div>
         )}
         {error && (
           <div style={{ color: "var(--color-danger, #cf222e)", padding: 24, fontSize: 13 }}>
-            {t("viewerA.failedToOpenDocument", { error })}
+            {t("failedToOpenDocument", { error })}
           </div>
         )}
         <div

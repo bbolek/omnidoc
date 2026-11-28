@@ -68,7 +68,7 @@ const slideComponents: Components = {
 
 export function PresentationMode() {
   const { presentationVisible, setPresentationVisible } = useUiStore();
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerB");
   const { tabs, activeTabId } = useFileStore();
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
 
@@ -183,7 +183,7 @@ export function PresentationMode() {
     return createPortal(
       <div className="presentation-overlay" onClick={close}>
         <div className="presentation-empty">
-          {t("viewerB.openMarkdownToPresent")}
+          {t("openMarkdownToPresent")}
         </div>
       </div>,
       document.body
@@ -205,8 +205,8 @@ export function PresentationMode() {
         <button
           className="presentation-exit"
           onClick={close}
-          aria-label={t("viewerB.exitPresentation")}
-          title={t("viewerB.exitPresentation")}
+          aria-label={t("exitPresentation")}
+          title={t("exitPresentation")}
         >
           <X size={18} />
         </button>

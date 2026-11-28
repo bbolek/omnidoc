@@ -29,7 +29,7 @@ export function SessionPicker({
   placement?: "down" | "up";
   compact?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -53,8 +53,8 @@ export function SessionPicker({
   const active = sessions.find((s) => s.session_id === activeSessionId) ?? null;
   const label = active
     ? active.ai_title ??
-      t("claude.sessionFallback", { id: active.session_id.slice(0, 8) })
-    : t("claude.chooseSession");
+      t("sessionFallback", { id: active.session_id.slice(0, 8) })
+    : t("chooseSession");
 
   const filtered = query.trim()
     ? sessions.filter((s) => {
@@ -77,7 +77,7 @@ export function SessionPicker({
         type="button"
         className="claude-picker-button"
         onClick={() => setOpen((o) => !o)}
-        title={active ? active.session_id : t("claude.pickSession")}
+        title={active ? active.session_id : t("pickSession")}
       >
         <Sparkles size={12} />
         <span className="claude-picker-label">{shorten(label, compact ? 20 : 42)}</span>
@@ -88,7 +88,7 @@ export function SessionPicker({
           <input
             type="text"
             className="claude-picker-search"
-            placeholder={t("claude.searchSessions")}
+            placeholder={t("searchSessions")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -103,20 +103,20 @@ export function SessionPicker({
               }}
             >
               <Plus size={12} />
-              <span>{t("claude.newSession")}</span>
+              <span>{t("newSession")}</span>
             </button>
           )}
           <div className="claude-picker-list">
             {filtered.length === 0 && (
               <div className="claude-picker-empty">
-                {t("claude.noSessionsFound")}
+                {t("noSessionsFound")}
               </div>
             )}
             {filtered.map((s) => {
               const title =
                 s.ai_title ??
                 s.last_prompt ??
-                t("claude.sessionFallback", { id: s.session_id.slice(0, 8) });
+                t("sessionFallback", { id: s.session_id.slice(0, 8) });
               const isActive = s.session_id === activeSessionId;
               return (
                 <button

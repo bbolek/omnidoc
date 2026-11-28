@@ -10,7 +10,7 @@ import { ClaudeDrawer } from "./ClaudeDrawer";
 import "../claude/claude.css";
 
 export function AppShell() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("layout");
   const { sidebarPosition, sidebarVisible, sidebarWidth, zenMode } = useUiStore();
   const claudeDrawerVisible = useUiStore((s) => s.claudeDrawerVisible);
   const claudeDrawerWidth = useUiStore((s) => s.claudeDrawerWidth);
@@ -97,7 +97,7 @@ export function AppShell() {
       <StatusBar />
 
       {zenMode && (
-        <div className="zen-exit-hint">{t("layout.zen.exitHint")}</div>
+        <div className="zen-exit-hint">{t("zen.exitHint")}</div>
       )}
     </div>
   );

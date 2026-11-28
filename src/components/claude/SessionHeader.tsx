@@ -23,14 +23,14 @@ export function SessionHeader({
   meta: SessionMeta | null;
   live: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const [copied, setCopied] = useState(false);
 
   if (!meta) {
     return (
       <div className="claude-session-header empty">
         <span className="claude-session-title-empty">
-          {t("claude.noSessionSelected")}
+          {t("noSessionSelected")}
         </span>
       </div>
     );
@@ -38,7 +38,7 @@ export function SessionHeader({
 
   const title =
     meta.ai_title ??
-    t("claude.sessionFallback", { id: meta.session_id.slice(0, 8) });
+    t("sessionFallback", { id: meta.session_id.slice(0, 8) });
   const copy = async () => {
     try {
       await writeClipboardText(meta.session_id);
@@ -59,15 +59,15 @@ export function SessionHeader({
         {live ? (
           <span
             className="claude-session-live"
-            title={t("claude.liveTailingTranscript")}
+            title={t("liveTailingTranscript")}
           >
             <Radio size={11} />
-            <span>{t("claude.live")}</span>
+            <span>{t("live")}</span>
           </span>
         ) : (
-          <span className="claude-session-idle" title={t("claude.notTailing")}>
+          <span className="claude-session-idle" title={t("notTailing")}>
             <Circle size={9} />
-            <span>{t("claude.idle")}</span>
+            <span>{t("idle")}</span>
           </span>
         )}
       </div>
@@ -81,7 +81,7 @@ export function SessionHeader({
         {meta.git_branch && (
           <span
             className="claude-session-chip"
-            title={t("claude.branch", { branch: meta.git_branch })}
+            title={t("branch", { branch: meta.git_branch })}
           >
             <GitBranch size={10} />
             <span>{meta.git_branch}</span>
@@ -90,7 +90,7 @@ export function SessionHeader({
         {meta.version && (
           <span
             className="claude-session-chip"
-            title={t("claude.claudeCodeVersion", { version: meta.version })}
+            title={t("claudeCodeVersion", { version: meta.version })}
           >
             v{meta.version}
           </span>
@@ -100,7 +100,7 @@ export function SessionHeader({
           type="button"
           className="claude-session-copy"
           onClick={copy}
-          title={t("claude.copySessionId", { id: meta.session_id })}
+          title={t("copySessionId", { id: meta.session_id })}
         >
           {copied ? <CheckCheck size={11} /> : <Copy size={11} />}
           <span className="claude-session-id">{meta.session_id.slice(0, 8)}</span>

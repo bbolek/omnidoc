@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function VttViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const parsed = useMemo(() => parseVtt(tab.content), [tab.content]);
   const [search, setSearch] = useState("");
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
@@ -43,10 +43,10 @@ export function VttViewer({ tab }: Props) {
       await navigator.clipboard.writeText(lines.join("\n").trim());
       showToast({
         type: "success",
-        message: t("viewerA.transcriptCopied"),
+        message: t("transcriptCopied"),
       });
     } catch {
-      showToast({ type: "error", message: t("viewerA.copyTranscriptFailed") });
+      showToast({ type: "error", message: t("copyTranscriptFailed") });
     }
   };
 
@@ -70,10 +70,10 @@ export function VttViewer({ tab }: Props) {
           }}
         >
           <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
-            {t("viewerA.noCuesFound")}
+            {t("noCuesFound")}
           </div>
           <div style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
-            {t("viewerA.noCuesBody")}
+            {t("noCuesBody")}
           </div>
         </div>
         <pre
@@ -128,7 +128,7 @@ export function VttViewer({ tab }: Props) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <MessageSquare size={18} style={{ color: "var(--color-accent)" }} />
             <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
-              {t("viewerA.transcript")}
+              {t("transcript")}
             </h1>
             <span
               style={{
@@ -137,16 +137,16 @@ export function VttViewer({ tab }: Props) {
                 marginLeft: 4,
               }}
             >
-              {t("viewerA.speakersCount", { count: parsed.speakers.length })}
+              {t("speakersCount", { count: parsed.speakers.length })}
               {" · "}
-              {t("viewerA.cuesCount", { count: parsed.cues.length })}
+              {t("cuesCount", { count: parsed.cues.length })}
               {" · "}
               {formatDuration(parsed.totalDurationMs)}
             </span>
           </div>
           <button
             onClick={copyAll}
-            title={t("viewerA.copyEntireTranscript")}
+            title={t("copyEntireTranscript")}
             style={{
               display: "flex",
               alignItems: "center",
@@ -161,7 +161,7 @@ export function VttViewer({ tab }: Props) {
             }}
           >
             <Copy size={12} />
-            {t("viewerA.copyAll")}
+            {t("copyAll")}
           </button>
         </div>
 
@@ -183,7 +183,7 @@ export function VttViewer({ tab }: Props) {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("viewerA.searchTranscript")}
+              placeholder={t("searchTranscript")}
               style={{
                 flex: 1,
                 border: "none",
@@ -211,7 +211,7 @@ export function VttViewer({ tab }: Props) {
               onChange={(e) => setSpeakerFilter(e.target.value || null)}
               className="vtt-speaker-select"
             >
-              <option value="">{t("viewerA.allSpeakers")}</option>
+              <option value="">{t("allSpeakers")}</option>
               {parsed.speakers.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -231,7 +231,7 @@ export function VttViewer({ tab }: Props) {
             fontSize: 13,
           }}
         >
-          {t("viewerA.noCuesMatchFilters")}
+          {t("noCuesMatchFilters")}
         </div>
       ) : (
         <div className="selectable" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -255,7 +255,7 @@ function SpeakerBlock({
   group: VttSpeakerGroup;
   highlight: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const hue = hashToHue(group.speaker);
   const avatarBg = `hsl(${hue}, 55%, 45%)`;
 
@@ -264,9 +264,9 @@ function SpeakerBlock({
     const body = group.cues.map((c) => c.text).join("\n");
     try {
       await navigator.clipboard.writeText(`${header}\n${body}`);
-      showToast({ type: "success", message: t("viewerA.copiedToClipboard") });
+      showToast({ type: "success", message: t("copiedToClipboard") });
     } catch {
-      showToast({ type: "error", message: t("viewerA.copyFailed") });
+      showToast({ type: "error", message: t("copyFailed") });
     }
   };
 
@@ -312,7 +312,7 @@ function SpeakerBlock({
           <span style={{ fontSize: 14, fontWeight: 600 }}>{group.speaker}</span>
           <button
             onClick={copyBlock}
-            title={t("viewerA.copyThisUtterance")}
+            title={t("copyThisUtterance")}
             style={{
               fontSize: 11,
               fontFamily: "var(--font-mono, 'Fira Code', monospace)",

@@ -18,7 +18,7 @@ import { spawnClaudeTerminal } from "../../store/terminalStore";
  * just fill the vertical space.
  */
 export function ClaudePanel() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const sessions = useClaudeStore((s) => s.sessions);
   const activeSessionId = useClaudeStore((s) => s.activeSessionId);
   const selectSession = useClaudeStore((s) => s.selectSession);
@@ -59,7 +59,7 @@ export function ClaudePanel() {
       null,
       binaryPath ?? null,
       paneId,
-      t("claude.newClaudeTerminal"),
+      t("newClaudeTerminal"),
     );
     if (paneId) setActivePane(paneId);
   };
@@ -90,24 +90,24 @@ export function ClaudePanel() {
       <div className="claude-panel-footer">
         <span
           className="claude-panel-footer-item"
-          title={binaryPath ?? t("claude.cliNotFoundOnPath")}
+          title={binaryPath ?? t("cliNotFoundOnPath")}
         >
           {binaryFound ? (
-            <>{t("claude.cliInstalled")}</>
+            <>{t("cliInstalled")}</>
           ) : (
             <>
-              <AlertCircle size={10} /> {t("claude.cliMissing")}
+              <AlertCircle size={10} /> {t("cliMissing")}
             </>
           )}
         </span>
         <span
           className="claude-panel-footer-item"
-          title={t("claude.hookServerOn", { port: hookPort })}
+          title={hookPort != null ? t("hookServerOn", { port: hookPort }) : t("hooksOff")}
         >
           {hooksInstalled && hookPort ? (
-            <>⚡ {t("claude.hooksActive", { port: hookPort })}</>
+            <>⚡ {t("hooksActive", { port: hookPort })}</>
           ) : (
-            <>{t("claude.hooksOff")}</>
+            <>{t("hooksOff")}</>
           )}
         </span>
       </div>
@@ -116,17 +116,17 @@ export function ClaudePanel() {
 }
 
 function EmptyState() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   return (
     <div className="claude-empty-state">
       <div className="claude-empty-state-icon">
         <Sparkles size={32} />
       </div>
-      <h3>{t("claude.noSessionsYet")}</h3>
+      <h3>{t("noSessionsYet")}</h3>
       <p>
-        {t("claude.emptyHintPre")}
+        {t("emptyHintPre")}
         <code>claude</code>
-        {t("claude.emptyHintPost")}
+        {t("emptyHintPost")}
       </p>
     </div>
   );

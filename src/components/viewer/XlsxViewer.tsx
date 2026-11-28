@@ -22,7 +22,7 @@ interface SheetHtml {
  * workbook. A tab strip lets the user switch between sheets.
  */
 export function XlsxViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const [sheets, setSheets] = useState<SheetHtml[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -85,7 +85,7 @@ export function XlsxViewer({ tab }: Props) {
   if (loading) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        {t("viewerA.loadingWorkbook")}
+        {t("loadingWorkbook")}
       </div>
     );
   }
@@ -93,7 +93,7 @@ export function XlsxViewer({ tab }: Props) {
   if (error) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-        {t("viewerA.failedToOpenWorkbook", { error })}
+        {t("failedToOpenWorkbook", { error })}
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function XlsxViewer({ tab }: Props) {
   if (sheets.length === 0) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        {t("viewerA.noSheets")}
+        {t("noSheets")}
       </div>
     );
   }

@@ -24,7 +24,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = i18n.t("common.cancel"),
+  cancelLabel = i18n.t("cancel"),
   extraLabel,
   danger,
   onConfirm,

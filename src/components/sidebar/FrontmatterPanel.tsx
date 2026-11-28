@@ -120,7 +120,7 @@ function stringifyScalar(value: unknown): string {
 }
 
 function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const [editing, setEditing] = useState(false);
 
   // Tags — rendered as pills
@@ -168,7 +168,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             disabled={readOnly}
             onClick={() => setEditing(true)}
             style={valueButtonStyle(readOnly)}
-            title={readOnly ? display : t("sidebarA.clickToEdit")}
+            title={readOnly ? display : t("clickToEdit")}
           >
             {display || <span style={mutedText}>—</span>}
           </button>
@@ -235,9 +235,9 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             textTransform: "uppercase",
             cursor: readOnly ? "default" : "pointer",
           }}
-          title={readOnly ? "" : t("sidebarA.clickToMarkPublished")}
+          title={readOnly ? "" : t("clickToMarkPublished")}
         >
-          {t("sidebarA.draft")}
+          {t("draft")}
         </button>
       </Row>
     );
@@ -262,7 +262,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             disabled={readOnly}
             onClick={() => setEditing(true)}
             style={valueButtonStyle(readOnly)}
-            title={readOnly ? display : t("sidebarA.clickToEdit")}
+            title={readOnly ? display : t("clickToEdit")}
           >
             {display}
           </button>
@@ -290,7 +290,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
             alignItems: "center",
             gap: 3,
           }}
-          title={readOnly ? "" : t("sidebarA.clickToToggle")}
+          title={readOnly ? "" : t("clickToToggle")}
         >
           {value ? <Check size={10} /> : <X size={10} />}
           {value ? "true" : "false"}
@@ -317,7 +317,7 @@ function ValueRow({ keyName, value, path, readOnly, onEdit }: ValueRowProps) {
           disabled={readOnly}
           onClick={() => setEditing(true)}
           style={valueButtonStyle(readOnly)}
-          title={readOnly ? display : t("sidebarA.clickToEdit")}
+          title={readOnly ? display : t("clickToEdit")}
         >
           {display || <span style={mutedText}>—</span>}
         </button>
@@ -417,7 +417,7 @@ function coerceScalar(raw: string, originalKey: string): unknown {
 // ─── Main panel ───────────────────────────────────────────────────────────────
 
 export function FrontmatterPanel({ tabId, content }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const { updateTabContent, saveTabContent } = useFileStore();
   const { data, body, hasFrontmatter } = useMemo(() => parseFrontmatter(content), [content]);
 
@@ -476,20 +476,20 @@ export function FrontmatterPanel({ tabId, content }: Props) {
 
   if (!tabId) {
     return (
-      <EmptyState message={t("sidebarA.openFileForFrontmatter")} />
+      <EmptyState message={t("openFileForFrontmatter")} />
     );
   }
 
   if (!hasFrontmatter) {
     return (
-      <EmptyState message={t("sidebarA.noFrontmatter")} hint={t("sidebarA.noFrontmatterHint")} />
+      <EmptyState message={t("noFrontmatter")} hint={t("noFrontmatterHint")} />
     );
   }
 
   const keys = Object.keys(data);
 
   if (keys.length === 0) {
-    return <EmptyState message={t("sidebarA.emptyFrontmatter")} />;
+    return <EmptyState message={t("emptyFrontmatter")} />;
   }
 
   return (

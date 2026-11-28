@@ -9,7 +9,7 @@ import { getFileName, loadFileForOpen } from "../../utils/fileUtils";
 import { FileIcon } from "../ui/FileIcon";
 
 export function WelcomeScreen() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("welcome");
   const { openFile, recentFiles, replaceFolders } = useFileStore();
   const { setShortcutsVisible } = useUiStore();
 
@@ -18,7 +18,7 @@ export function WelcomeScreen() {
       multiple: false,
       filters: [
         {
-          name: t("welcome.allSupported"),
+          name: t("allSupported"),
           extensions: [
             "md", "mdx", "txt", "json", "yaml", "yml", "toml",
             "js", "ts", "py", "rs", "go", "csv",
@@ -113,7 +113,7 @@ export function WelcomeScreen() {
           Omnidoc
         </h1>
         <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--color-text-muted)" }}>
-          {t("welcome.tagline")}
+          {t("tagline")}
         </p>
       </div>
 
@@ -129,22 +129,22 @@ export function WelcomeScreen() {
         <FileText size={28} strokeWidth={1.5} style={{ color: "var(--color-accent)", opacity: 0.7 }} />
         <div>
           <div style={{ fontWeight: 500, color: "var(--color-text)", fontSize: 14 }}>
-            {t("welcome.dropFile")}
+            {t("dropFile")}
           </div>
           <div style={{ fontSize: 12, marginTop: 4 }}>
-            {t("welcome.orClickToBrowse")}
+            {t("orClickToBrowse")}
           </div>
         </div>
         <div style={{ fontSize: 11, marginTop: 4, color: "var(--color-text-muted)" }}>
-          {t("welcome.supportedFormats")}
+          {t("supportedFormats")}
         </div>
       </div>
 
       {/* Quick actions */}
       <div style={{ display: "flex", gap: 8 }}>
-        <QuickAction icon={<FileText size={15} />} label={t("welcome.openFile")} onClick={handleOpenFile} />
-        <QuickAction icon={<FolderOpen size={15} />} label={t("welcome.openFolder")} onClick={handleOpenFolder} />
-        <QuickAction icon={<Keyboard size={15} />} label={t("welcome.shortcuts")} onClick={() => setShortcutsVisible(true)} />
+        <QuickAction icon={<FileText size={15} />} label={t("openFile")} onClick={handleOpenFile} />
+        <QuickAction icon={<FolderOpen size={15} />} label={t("openFolder")} onClick={handleOpenFolder} />
+        <QuickAction icon={<Keyboard size={15} />} label={t("shortcuts")} onClick={() => setShortcutsVisible(true)} />
       </div>
 
       {/* Recent files */}
@@ -164,7 +164,7 @@ export function WelcomeScreen() {
             }}
           >
             <Clock size={12} />
-            {t("welcome.recent")}
+            {t("recent")}
           </div>
           {recentFiles.slice(0, 5).map((file) => (
             <div

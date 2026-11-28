@@ -14,7 +14,7 @@ const MODES = ["view", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function TextViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const [wrap, setWrap] = useState(true);
   const [mode, setMode] = useState<Mode>("view");
   const editing = mode === "edit";
@@ -38,10 +38,10 @@ export function TextViewer({ tab }: Props) {
           flexShrink: 0,
         }}
       >
-        <span>{t("viewerA.linesCount", { count: lines.length })}</span>
+        <span>{t("linesCount", { count: lines.length })}</span>
         {editing && tab.isDirty && (
           <span style={{ color: "var(--color-accent)" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
         <div style={{ flex: 1 }} />
@@ -49,7 +49,7 @@ export function TextViewer({ tab }: Props) {
         {!editing && (
           <button
             onClick={() => setWrap((w) => !w)}
-            title={t("viewerA.toggleWordWrap")}
+            title={t("toggleWordWrap")}
             style={{
               background: wrap ? "var(--color-accent-subtle)" : "none",
               border: "none",
@@ -65,7 +65,7 @@ export function TextViewer({ tab }: Props) {
             }}
           >
             <WrapText size={12} />
-            {t("viewerA.wrap")}
+            {t("wrap")}
           </button>
         )}
       </div>

@@ -7,20 +7,23 @@ interface Props<T extends string> {
 }
 
 /**
- * Mode identifiers shared across viewers. They are internal state values, so
- * the map only supplies display labels; unknown modes fall back to the raw id.
+ * Human label for the shared view-mode identifiers. Unknown ids fall back to
+ * the raw identifier, so new viewers can reuse this component freely.
  */
-const MODE_LABEL_KEYS: Record<string, string> = {
-  view: "viewerB.modeView",
-  edit: "viewerB.modeEdit",
-  table: "viewerB.modeTable",
-  preview: "viewerB.modePreview",
-  source: "viewerB.modeSource",
-  tree: "viewerB.modeTree",
-};
+function modeLabel<T extends string>(t: (key: "modeView" | "modeEdit" | "modeTable" | "modePreview" | "modeSource" | "modeTree") => string, mode: T): string {
+  switch (mode) {
+    case "view": return t("modeView");
+    case "edit": return t("modeEdit");
+    case "table": return t("modeTable");
+    case "preview": return t("modePreview");
+    case "source": return t("modeSource");
+    case "tree": return t("modeTree");
+    default: return mode;
+  }
+}
 
 export function ModeToggle<T extends string>({ modes, value, onChange }: Props<T>) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerB");
   return (
     <div
       style={{
@@ -48,7 +51,7 @@ export function ModeToggle<T extends string>({ modes, value, onChange }: Props<T
             textTransform: "capitalize",
           }}
         >
-          {MODE_LABEL_KEYS[m] ? t(MODE_LABEL_KEYS[m]) : m}
+          {modeLabel(t, m)}
         </button>
       ))}
     </div>

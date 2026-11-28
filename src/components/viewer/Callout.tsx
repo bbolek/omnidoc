@@ -47,21 +47,21 @@ const ICONS: Record<CalloutType, typeof Info> = {
 };
 
 // Default callout titles, resolved through the viewerB locale at render time.
-const LABEL_KEYS: Record<CalloutType, string> = {
-  note: "viewerB.callout.note",
-  info: "viewerB.callout.info",
-  tip: "viewerB.callout.tip",
-  success: "viewerB.callout.success",
-  check: "viewerB.callout.check",
-  important: "viewerB.callout.important",
-  warning: "viewerB.callout.warning",
-  caution: "viewerB.callout.caution",
-  danger: "viewerB.callout.danger",
-  error: "viewerB.callout.error",
-  question: "viewerB.callout.question",
-  quote: "viewerB.callout.quote",
-  abstract: "viewerB.callout.abstract",
-};
+const LABEL_KEYS = {
+  note: "callout.note",
+  info: "callout.info",
+  tip: "callout.tip",
+  success: "callout.success",
+  check: "callout.check",
+  important: "callout.important",
+  warning: "callout.warning",
+  caution: "callout.caution",
+  danger: "callout.danger",
+  error: "callout.error",
+  question: "callout.question",
+  quote: "callout.quote",
+  abstract: "callout.abstract",
+} as const satisfies Record<CalloutType, string>;
 
 const TYPE_ALIASES: Record<string, CalloutType> = {
   NOTE: "note",
@@ -199,7 +199,7 @@ interface Props {
 }
 
 export function Callout({ match, children }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerB");
   const Icon = ICONS[match.type];
   const defaultLabel = t(LABEL_KEYS[match.type]);
   const title = match.title ?? defaultLabel;
@@ -239,3 +239,4 @@ export function Callout({ match, children }: Props) {
     </div>
   );
 }
+

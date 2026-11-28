@@ -6,7 +6,7 @@ import { useFileStore } from "../../store/fileStore";
 import { useTranslation } from "@/i18n";
 
 export function SearchOverlay() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("search");
   const { searchVisible, setSearchVisible, pendingFindQuery, setPendingFindQuery } = useUiStore();
   const { tabs, activeTabId } = useFileStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
@@ -170,14 +170,14 @@ export function SearchOverlay() {
           <input
             ref={inputRef}
             className="search-input"
-            placeholder={t("search.searchPlaceholder")}
+            placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKey}
           />
           {query.length >= 2 && (
             <span className="search-count">
-              {matchCount === 0 ? t("search.noResults") : `${currentMatch} / ${matchCount}`}
+              {matchCount === 0 ? t("noResults") : `${currentMatch} / ${matchCount}`}
             </span>
           )}
           <button

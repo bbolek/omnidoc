@@ -19,7 +19,7 @@ type ViewMode = "tree" | "source" | "edit";
 const MODES: readonly ViewMode[] = ["tree", "source", "edit"];
 
 export function YamlTomlViewer({ tab, format }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const { themeName } = useThemeStore();
   const [html, setHtml] = useState("");
   const [parsed, setParsed] = useState<unknown>(null);
@@ -80,7 +80,7 @@ export function YamlTomlViewer({ tab, format }: Props) {
 
         {mode === "edit" && tab.isDirty && (
           <span style={{ fontSize: 12, color: "var(--color-accent)" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
 
@@ -96,7 +96,7 @@ export function YamlTomlViewer({ tab, format }: Props) {
               fontSize: 12,
             }}
           >
-            {t("viewerA.parseError", { error })}
+            {t("parseError", { error })}
           </div>
         )}
       </div>
@@ -120,8 +120,8 @@ export function YamlTomlViewer({ tab, format }: Props) {
             ) : (
               <div style={{ color: "var(--color-text-muted)", fontSize: 13 }}>
                 {error
-                  ? t("viewerA.cannotRenderTree")
-                  : t("viewerA.emptyDocument")}
+                  ? t("cannotRenderTree")
+                  : t("emptyDocument")}
               </div>
             )
           ) : html ? (

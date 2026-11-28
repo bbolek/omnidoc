@@ -13,7 +13,7 @@ const MODES = ["tree", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function JsonViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const [parsed, setParsed] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("tree");
@@ -24,7 +24,7 @@ export function JsonViewer({ tab }: Props) {
       setError(null);
     } catch (e) {
       setParsed(null);
-      setError(t("viewerA.jsonParseError", { error: String(e) }));
+      setError(t("jsonParseError", { error: String(e) }));
     }
   }, [tab.content]);
 
@@ -46,7 +46,7 @@ export function JsonViewer({ tab }: Props) {
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
         {mode === "edit" && tab.isDirty && (
           <span style={{ fontSize: 12, color: "var(--color-accent)" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
         {error && mode === "tree" && (

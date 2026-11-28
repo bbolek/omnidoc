@@ -92,7 +92,7 @@ export const usePluginStore = create<PluginState>()(
           const { open } = await import("@tauri-apps/plugin-shell");
           await open(dir);
         } catch (err) {
-          showToast({ message: i18n.t("plugins.couldNotOpenFolder"), type: "error" });
+          showToast({ message: i18n.t("couldNotOpenFolder"), type: "error" });
         }
       },
     }),

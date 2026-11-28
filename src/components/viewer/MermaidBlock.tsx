@@ -20,7 +20,7 @@ async function getMermaid() {
 let idCounter = 0;
 
 export function MermaidBlock({ code }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerB");
   const { themeName, colorScheme } = useThemeStore();
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +73,7 @@ export function MermaidBlock({ code }: Props) {
           border: "1px solid var(--color-border)",
         }}
       >
-        {t("viewerB.mermaidError", { error })}
+        {t("mermaidError", { error })}
       </pre>
     );
   }
@@ -92,7 +92,7 @@ export function MermaidBlock({ code }: Props) {
           margin: "1em 0",
         }}
       >
-        {t("viewerB.renderingDiagram")}
+        {t("renderingDiagram")}
       </div>
     );
   }

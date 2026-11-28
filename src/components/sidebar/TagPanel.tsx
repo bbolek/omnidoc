@@ -140,7 +140,7 @@ async function collectTags(folder: string): Promise<TagIndex> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function TagPanel() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarB");
   const { openFolder, openFile } = useFileStore();
   const [index, setIndex] = useState<TagIndex | null>(null);
   const [loading, setLoading] = useState(false);
@@ -216,7 +216,7 @@ export function TagPanel() {
   };
 
   if (!openFolder) {
-    return <Empty message={t("sidebarB.openFolderToSeeTags")} />;
+    return <Empty message={t("openFolderToSeeTags")} />;
   }
 
   return (
@@ -239,7 +239,7 @@ export function TagPanel() {
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder={t("sidebarB.filterTags")}
+            placeholder={t("filterTags")}
             style={{
               flex: 1,
               border: "none",
@@ -265,7 +265,7 @@ export function TagPanel() {
         </div>
         <button
           onClick={refresh}
-          title={t("sidebarB.rescanTags")}
+          title={t("rescanTags")}
           disabled={loading}
           style={{
             background: "none",
@@ -301,7 +301,7 @@ export function TagPanel() {
               cursor: "pointer", color: "var(--color-text-muted)",
               display: "flex", alignItems: "center",
             }}
-            title={t("sidebarB.backToTags")}
+            title={t("backToTags")}
           >
             <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} />
           </button>
@@ -310,7 +310,7 @@ export function TagPanel() {
             {selectedTag}
           </span>
           <span style={{ fontSize: 11, color: "var(--color-text-muted)", marginLeft: "auto" }}>
-            {hitsForSelected.length} {hitsForSelected.length === 1 ? t("sidebarB.useSingular") : t("sidebarB.usePlural")}
+            {hitsForSelected.length} {hitsForSelected.length === 1 ? t("useSingular") : t("usePlural")}
           </span>
         </div>
       )}
@@ -319,12 +319,12 @@ export function TagPanel() {
       <div style={{ flex: 1, overflow: "auto" }}>
         {loading && !index && (
           <div style={{ padding: "12px 16px", fontSize: 12, color: "var(--color-text-muted)" }}>
-            {t("sidebarB.scanningFiles")}
+            {t("scanningFiles")}
           </div>
         )}
 
         {!loading && index && !selectedTag && sortedTags.length === 0 && (
-          <Empty message={filter ? t("sidebarB.noTagsMatch", { filter }) : t("sidebarB.noTagsFound")} />
+          <Empty message={filter ? t("noTagsMatch", { filter }) : t("noTagsFound")} />
         )}
 
         {/* Tag list */}
@@ -344,10 +344,11 @@ export function TagPanel() {
               cursor: "pointer",
               textAlign: "left",
             }}
-            title={t("sidebarB.tagUseStats", {
+            title={t("tagUseStats", {
               count,
-              useWord: count === 1 ? t("sidebarB.useSingular") : t("sidebarB.usePlural"),
-              fileWord: files === 1 ? t("sidebarB.fileSingular") : t("sidebarB.filePlural"),
+              useWord: count === 1 ? t("useSingular") : t("usePlural"),
+              files,
+              fileWord: files === 1 ? t("fileSingular") : t("filePlural"),
             })}
           >
             <Hash size={11} style={{ color: "var(--color-accent)", flexShrink: 0 }} />
@@ -399,7 +400,7 @@ function TagFileGroup({
   rootFolder: string;
   onOpenHit: (hit: TagHit) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarB");
   const [collapsed, setCollapsed] = useState(false);
   const filename = hits[0]?.filename ?? path.split(/[/\\]/).pop() ?? path;
   const ext = hits[0]?.extension ?? "";
@@ -461,7 +462,7 @@ function TagFileGroup({
           }}
           onClick={() => onOpenHit(h)}
         >
-          {h.line != null ? t("sidebarB.lineNumber", { line: h.line }) : t("sidebarB.frontmatter")}
+          {h.line != null ? t("lineNumber", { line: h.line }) : t("frontmatter")}
         </div>
       ))}
     </div>

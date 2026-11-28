@@ -234,7 +234,7 @@ function FileGroup({
 }
 
 export function GlobalSearchPanel() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarB");
   const folders = useFileStore((s) => s.folders);
   const { globalSearchQuery, setGlobalSearchQuery, setPendingFindQuery, setSearchVisible, searchFocusNonce } = useUiStore();
   const { openFile } = useFileStore();
@@ -406,7 +406,7 @@ export function GlobalSearchPanel() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={t("sidebarB.searchFiles")}
+            placeholder={t("searchFiles")}
             style={{
               flex: 1,
               border: "none",
@@ -445,8 +445,8 @@ export function GlobalSearchPanel() {
             color: "var(--color-text-muted)",
           }}
         >
-          {fileCount} {fileCount === 1 ? t("sidebarB.fileSingular") : t("sidebarB.filePlural")}, {totalMatches} {totalMatches === 1 ? t("sidebarB.matchSingular") : t("sidebarB.matchPlural")}
-          {truncated && t("sidebarB.showingFirst500")}
+          {fileCount} {fileCount === 1 ? t("fileSingular") : t("filePlural")}, {totalMatches} {totalMatches === 1 ? t("matchSingular") : t("matchPlural")}
+          {truncated && t("showingFirst500")}
         </div>
       )}
 
@@ -469,7 +469,7 @@ export function GlobalSearchPanel() {
             }}
           >
             <Search size={28} strokeWidth={1.5} />
-            <span>{t("sidebarB.openFolderToSearch")}</span>
+            <span>{t("openFolderToSearch")}</span>
           </div>
         )}
 
@@ -482,7 +482,7 @@ export function GlobalSearchPanel() {
               color: "var(--color-text-muted)",
             }}
           >
-            {t("sidebarB.searching")}
+            {t("searching")}
           </div>
         )}
 
@@ -496,7 +496,7 @@ export function GlobalSearchPanel() {
               textAlign: "center",
             }}
           >
-            {t("sidebarB.noResultsFor", { query: query.trim() })}
+            {t("noResultsFor", { query: query.trim() })}
           </div>
         )}
 

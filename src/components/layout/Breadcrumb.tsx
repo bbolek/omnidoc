@@ -42,7 +42,7 @@ function buildSegments(activeTabPath: string, openFolder: string): BreadcrumbSeg
 }
 
 export function Breadcrumb() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("layout");
   const { folders, tabs, activeTabId } = useFileStore();
   const { setActiveSidebarPanel } = useUiStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
@@ -103,11 +103,11 @@ export function Breadcrumb() {
                 onClick={handleFilenameClick}
                 title={
                   copiedPath === activeTab.path
-                    ? t("layout.breadcrumb.copied")
-                    : t("layout.breadcrumb.clickToCopy", { path: activeTab.path })
+                    ? t("breadcrumb.copied")
+                    : t("breadcrumb.clickToCopy", { path: activeTab.path })
                 }
               >
-                {copiedPath === activeTab.path ? t("layout.breadcrumb.copied") : seg.label}
+                {copiedPath === activeTab.path ? t("breadcrumb.copied") : seg.label}
               </button>
             ) : (
               <button

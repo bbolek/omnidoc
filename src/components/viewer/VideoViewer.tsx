@@ -23,7 +23,7 @@ interface Props {
  * supported platform that covers H.264/AAC mp4 and VP8/VP9 webm.
  */
 export function VideoViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const [url, setUrl] = useState<string | null>(null);
   const [byteSize, setByteSize] = useState<number | null>(null);
   const [meta, setMeta] = useState<{ w: number; h: number; duration: number } | null>(null);
@@ -70,7 +70,7 @@ export function VideoViewer({ tab }: Props) {
   if (loading && !url) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-        {t("viewerA.loadingVideo")}
+        {t("loadingVideo")}
       </div>
     );
   }
@@ -78,7 +78,7 @@ export function VideoViewer({ tab }: Props) {
   if (error) {
     return (
       <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-        {t("viewerA.failedToOpenVideo", { error })}
+        {t("failedToOpenVideo", { error })}
       </div>
     );
   }
@@ -135,7 +135,7 @@ export function VideoViewer({ tab }: Props) {
           )}
           {byteSize != null && <span>{formatFileSize(byteSize)}</span>}
           <span style={{ textTransform: "uppercase" }}>
-            {ext || t("viewerA.videoFallback")}
+            {ext || t("videoFallback")}
           </span>
         </span>
       </div>
@@ -165,7 +165,7 @@ export function VideoViewer({ tab }: Props) {
             });
           }}
           onError={() => {
-            setError(t("viewerA.unsupportedVideo"));
+            setError(t("unsupportedVideo"));
           }}
           style={{
             maxWidth: "100%",

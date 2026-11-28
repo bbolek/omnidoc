@@ -32,7 +32,7 @@ import { showToast } from "./components/ui/Toast";
 import { log } from "./utils/logger";
 
 function AppInner() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("app");
   useThemeInit();
   useGlobalKeyboard();
   useAllFileWatchers();
@@ -130,7 +130,7 @@ function AppInner() {
                 openFile(path, getFileName(path), content, info);
               }
             } catch {
-              showToast({ message: t("app.couldNotOpen", { name: getFileName(path) }), type: "error" });
+              showToast({ message: t("couldNotOpen", { name: getFileName(path) }), type: "error" });
             }
           }
         }
@@ -170,7 +170,7 @@ function AppInner() {
           }
         } catch (err) {
           log.error("App.openPath", `failed for path=${path}`, err);
-          showToast({ message: t("app.couldNotOpen", { name: getFileName(path) }), type: "error" });
+          showToast({ message: t("couldNotOpen", { name: getFileName(path) }), type: "error" });
         }
       });
       if (cancelled) unlisten?.();
@@ -210,7 +210,7 @@ function AppInner() {
  * otherwise happen as each restored file mounts in sequence.
  */
 function SessionLoader({ visible }: { visible: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("app");
   return (
     <AnimatePresence>
       {visible && (
@@ -235,7 +235,7 @@ function SessionLoader({ visible }: { visible: boolean }) {
           }}
         >
           <Loader2 size={28} className="spin" style={{ color: "var(--color-accent)" }} />
-          <div>{t("app.restoringSession")}</div>
+          <div>{t("restoringSession")}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -252,8 +252,9 @@ class BootErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { error: Error | null }
 > {
-  // Class component — read translations from the shared instance directly.
-  private t = (key: string) => i18n.t(key);
+  // Class component — fixed translator for the app catalog keeps literal keys
+  // type-checked while reading from the shared instance.
+  private t = i18n.getFixedT(null, "app");
 
   state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: Error) {
@@ -286,10 +287,10 @@ class BootErrorBoundary extends React.Component<
           zIndex: 99999,
         }}
       >
-        <h2 style={{ marginTop: 0, color: "#ff7b72" }}>{this.t("app.somethingWentWrong")}</h2>
+        <h2 style={{ marginTop: 0, color: "#ff7b72" }}>{this.t("somethingWentWrong")}</h2>
         <p style={{ fontSize: 13, opacity: 0.8 }}>
-          {this.t("app.reactTreeError")}{" "}
-          {this.t("app.traceWrittenPrefix")}{" "}
+          {this.t("reactTreeError")}{" "}
+          {this.t("traceWrittenPrefix")}{" "}
           <code>%LOCALAPPDATA%\Omnidoc\omnidoc-startup.log</code>.
         </p>
         <div style={{ display: "flex", gap: 8, margin: "12px 0 16px" }}>
@@ -308,7 +309,7 @@ class BootErrorBoundary extends React.Component<
               cursor: "pointer",
             }}
           >
-            {this.t("app.reloadUi")}
+            {this.t("reloadUi")}
           </button>
           <button
             type="button"
@@ -324,7 +325,7 @@ class BootErrorBoundary extends React.Component<
               cursor: "pointer",
             }}
           >
-            {this.t("app.reloadWindow")}
+            {this.t("reloadWindow")}
           </button>
         </div>
         <pre

@@ -99,7 +99,7 @@ function toQuickOpenItem(entry: FileEntry, rootFolder?: string | null): QuickOpe
 }
 
 export function QuickOpen() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("search");
   const { quickOpenVisible, setQuickOpenVisible } = useUiStore();
   const { recentFiles, openFolder, openFile } = useFileStore();
 
@@ -277,7 +277,7 @@ export function QuickOpen() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKey}
-                placeholder={t("search.openFile")}
+                placeholder={t("openFile")}
                 style={{
                   flex: 1,
                   background: "none",
@@ -289,7 +289,7 @@ export function QuickOpen() {
                 }}
               />
               {isSearching && (
-                <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{t("search.searching")}</span>
+                <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{t("searching")}</span>
               )}
             </div>
 
@@ -307,7 +307,7 @@ export function QuickOpen() {
                     textAlign: "center",
                   }}
                 >
-                  {query ? t("search.noMatchingFiles") : t("search.noRecentFiles")}
+                  {query ? t("noMatchingFiles") : t("noRecentFiles")}
                 </div>
               )}
               {items.map((item, idx) => (
@@ -370,9 +370,9 @@ export function QuickOpen() {
                 color: "var(--color-text-muted)",
               }}
             >
-              <span>{t("search.navigateHint")}</span>
-              <span>{t("search.openHint")}</span>
-              <span>{t("search.closeHint")}</span>
+              <span>{t("navigateHint")}</span>
+              <span>{t("openHint")}</span>
+              <span>{t("closeHint")}</span>
             </div>
           </motion.div>
         </>

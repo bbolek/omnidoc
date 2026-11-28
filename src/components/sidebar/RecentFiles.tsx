@@ -16,7 +16,7 @@ interface FolderMenu {
 }
 
 export function RecentFiles() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const { recentFiles, recentFolders, folders, openFile, addFolder, replaceFolders } = useFileStore();
   const [folderMenu, setFolderMenu] = useState<FolderMenu | null>(null);
 
@@ -59,7 +59,7 @@ export function RecentFiles() {
         }}
       >
         <Clock size={28} strokeWidth={1.5} />
-        <span>{t("sidebarA.nothingRecent")}</span>
+        <span>{t("nothingRecent")}</span>
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function RecentFiles() {
     <div style={{ flex: 1, overflow: "auto", padding: "4px 0" }}>
       {recentFolders.length > 0 && (
         <>
-          <SectionHeader label={t("sidebarA.recentFolders")} />
+          <SectionHeader label={t("recentFolders")} />
           {recentFolders.map((f) => {
             const isOpen = folders.some((x) => x.path === f.path);
             const openFolderInstance = folders.find((x) => x.path === f.path);
@@ -94,7 +94,7 @@ export function RecentFiles() {
                   e.preventDefault();
                   setFolderMenu({ x: e.clientX, y: e.clientY, path: f.path, name: f.name });
                 }}
-                title={t("sidebarA.recentFolderTooltip", { path: f.path })}
+                title={t("recentFolderTooltip", { path: f.path })}
               >
                 <FolderOpen
                   size={14}
@@ -124,7 +124,7 @@ export function RecentFiles() {
                       letterSpacing: "0.05em",
                     }}
                   >
-                    {t("sidebarA.openBadge")}
+                    {t("openBadge")}
                   </span>
                 )}
               </div>
@@ -136,7 +136,7 @@ export function RecentFiles() {
       {recentFiles.length > 0 && (
         <>
           {recentFolders.length > 0 && <div style={{ height: 6 }} />}
-          <SectionHeader label={t("sidebarA.recentFiles")} />
+          <SectionHeader label={t("recentFiles")} />
           {recentFiles.map((file) => (
             <div
               key={file.path}
@@ -185,14 +185,14 @@ export function RecentFiles() {
           onClose={() => setFolderMenu(null)}
         >
           <ContextMenuItem
-            label={t("sidebarA.addToWorkspace")}
+            label={t("addToWorkspace")}
             onClick={() => {
               handleAddFolder(folderMenu.path);
               setFolderMenu(null);
             }}
           />
           <ContextMenuItem
-            label={t("sidebarA.openAsNewWorkspace")}
+            label={t("openAsNewWorkspace")}
             onClick={() => {
               handleReplaceWithFolder(folderMenu.path);
               setFolderMenu(null);
@@ -200,7 +200,7 @@ export function RecentFiles() {
           />
           <ContextMenuSeparator />
           <ContextMenuItem
-            label={t("sidebarA.copyPath")}
+            label={t("copyPath")}
             onClick={() => {
               navigator.clipboard.writeText(folderMenu.path);
               setFolderMenu(null);

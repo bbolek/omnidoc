@@ -312,7 +312,7 @@ function insertLink(
 // ── Main Editor ────────────────────────────────────────────────────────────────
 
 export function MarkdownEditor({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("editor");
   const { updateTabContent, saveTabContent, discardTabChanges } = useFileStore();
   const { livePreviewEnabled, toggleLivePreview } = useUiStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -411,50 +411,50 @@ export function MarkdownEditor({ tab }: Props) {
         }}
       >
         {/* Text formatting */}
-        <TooltipButton tooltip={t("editor.bold")} onClick={btn(() => wrapSelection(ta(), "**", "**", onChange))}>
+        <TooltipButton tooltip={t("bold")} onClick={btn(() => wrapSelection(ta(), "**", "**", onChange))}>
           <Bold size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.italic")} onClick={btn(() => wrapSelection(ta(), "*", "*", onChange))}>
+        <TooltipButton tooltip={t("italic")} onClick={btn(() => wrapSelection(ta(), "*", "*", onChange))}>
           <Italic size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.strikethrough")} onClick={btn(() => wrapSelection(ta(), "~~", "~~", onChange))}>
+        <TooltipButton tooltip={t("strikethrough")} onClick={btn(() => wrapSelection(ta(), "~~", "~~", onChange))}>
           <Strikethrough size={14} />
         </TooltipButton>
 
         <Separator />
 
         {/* Headings */}
-        <TooltipButton tooltip={t("editor.heading1")} onClick={btn(() => toggleLinePrefix(ta(), "# ", onChange))}>
+        <TooltipButton tooltip={t("heading1")} onClick={btn(() => toggleLinePrefix(ta(), "# ", onChange))}>
           <Heading1 size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.heading2")} onClick={btn(() => toggleLinePrefix(ta(), "## ", onChange))}>
+        <TooltipButton tooltip={t("heading2")} onClick={btn(() => toggleLinePrefix(ta(), "## ", onChange))}>
           <Heading2 size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.heading3")} onClick={btn(() => toggleLinePrefix(ta(), "### ", onChange))}>
+        <TooltipButton tooltip={t("heading3")} onClick={btn(() => toggleLinePrefix(ta(), "### ", onChange))}>
           <Heading3 size={14} />
         </TooltipButton>
 
         <Separator />
 
         {/* Lists */}
-        <TooltipButton tooltip={t("editor.unorderedList")} onClick={btn(() => toggleLinePrefix(ta(), "- ", onChange))}>
+        <TooltipButton tooltip={t("unorderedList")} onClick={btn(() => toggleLinePrefix(ta(), "- ", onChange))}>
           <List size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.orderedList")} onClick={btn(() => toggleLinePrefix(ta(), "1. ", onChange))}>
+        <TooltipButton tooltip={t("orderedList")} onClick={btn(() => toggleLinePrefix(ta(), "1. ", onChange))}>
           <ListOrdered size={14} />
         </TooltipButton>
-        <TooltipButton tooltip={t("editor.blockquote")} onClick={btn(() => toggleLinePrefix(ta(), "> ", onChange))}>
+        <TooltipButton tooltip={t("blockquote")} onClick={btn(() => toggleLinePrefix(ta(), "> ", onChange))}>
           <Quote size={14} />
         </TooltipButton>
 
         <Separator />
 
         {/* Code */}
-        <TooltipButton tooltip={t("editor.inlineCode")} onClick={btn(() => wrapSelection(ta(), "`", "`", onChange))}>
+        <TooltipButton tooltip={t("inlineCode")} onClick={btn(() => wrapSelection(ta(), "`", "`", onChange))}>
           <Code size={14} />
         </TooltipButton>
         <TooltipButton
-          tooltip={t("editor.codeBlock")}
+          tooltip={t("codeBlock")}
           onClick={btn(() =>
             insertBlock(ta(), "```\n{sel}\n```", onChange)
           )}
@@ -465,18 +465,18 @@ export function MarkdownEditor({ tab }: Props) {
         <Separator />
 
         {/* Misc */}
-        <TooltipButton tooltip={t("editor.insertLink")} onClick={btn(() => insertLink(ta(), onChange))}>
+        <TooltipButton tooltip={t("insertLink")} onClick={btn(() => insertLink(ta(), onChange))}>
           <Link size={14} />
         </TooltipButton>
         <TooltipButton
-          tooltip={t("editor.horizontalRule")}
+          tooltip={t("horizontalRule")}
           onClick={btn(() => insertBlock(ta(), "---", onChange))}
         >
           <Minus size={14} />
         </TooltipButton>
 
         <TooltipButton
-          tooltip={livePreviewEnabled ? t("editor.hideLivePreview") : t("editor.showLivePreview")}
+          tooltip={livePreviewEnabled ? t("hideLivePreview") : t("showLivePreview")}
           onClick={toggleLivePreview}
           accent={livePreviewEnabled}
         >
@@ -487,7 +487,7 @@ export function MarkdownEditor({ tab }: Props) {
         <div style={{ flex: 1 }} />
 
         {tab.isDirty && (
-          <TooltipButton tooltip={t("editor.discardChanges")} onClick={handleDiscard}>
+          <TooltipButton tooltip={t("discardChanges")} onClick={handleDiscard}>
             <RotateCcw size={14} />
           </TooltipButton>
         )}
@@ -496,12 +496,12 @@ export function MarkdownEditor({ tab }: Props) {
 
         <TooltipButton
           tooltip={
-            saving ? t("editor.saving") : tab.isDirty ? t("editor.saveShortcut") : t("editor.noUnsavedChanges")
+            saving ? t("saving") : tab.isDirty ? t("saveShortcut") : t("noUnsavedChanges")
           }
           onClick={handleSave}
           disabled={!tab.isDirty || saving}
           accent
-          label={saving ? t("editor.saving") : t("editor.save")}
+          label={saving ? t("saving") : t("save")}
         >
           <Save size={13} />
         </TooltipButton>
@@ -562,7 +562,7 @@ export function MarkdownEditor({ tab }: Props) {
                         fontFamily: "Inter, sans-serif",
                       }}
                     >
-                      {t("editor.previewError")}{" "}
+                      {t("previewError")}{" "}
                       <button
                         type="button"
                         onClick={reset}
@@ -577,7 +577,7 @@ export function MarkdownEditor({ tab }: Props) {
                           marginLeft: 4,
                         }}
                       >
-                        {t("editor.retry")}
+                        {t("retry")}
                       </button>
                       .
                     </div>

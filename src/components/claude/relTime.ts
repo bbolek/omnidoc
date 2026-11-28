@@ -2,10 +2,10 @@ import type { TFunction } from "i18next";
 
 /**
  * Translator shape accepted by `relTime`. Matches the `t` returned by
- * `useTranslation()` (default `translation` namespace) so callers can pass it
- * straight through without adapters. Type-only import — no runtime coupling.
+ * `useTranslation("claude")` so callers can pass it straight through without
+ * adapters. Type-only import — no runtime coupling.
  */
-export type RelTimeTranslator = TFunction<"translation", undefined>;
+export type RelTimeTranslator = TFunction<"claude", undefined>;
 
 /** Short, human-readable deltas for the "2s ago" tail of streaming messages,
  *  where tabular-nums keeps the width stable. Pass `t` to localize the copy;
@@ -17,21 +17,21 @@ export function relTime(
 ): string {
   if (!tsMs) return "";
   const diff = Math.max(0, nowMs - tsMs);
-  if (diff < 5_000) return t ? t("claude.justNow") : "just now";
+  if (diff < 5_000) return t ? t("justNow") : "just now";
   if (diff < 60_000) {
     const n = Math.floor(diff / 1000);
-    return t ? t("claude.secondsAgo", { count: n }) : `${n}s ago`;
+    return t ? t("secondsAgo", { count: n }) : `${n}s ago`;
   }
   if (diff < 3_600_000) {
     const n = Math.floor(diff / 60_000);
-    return t ? t("claude.minutesAgo", { count: n }) : `${n}m ago`;
+    return t ? t("minutesAgo", { count: n }) : `${n}m ago`;
   }
   if (diff < 86_400_000) {
     const n = Math.floor(diff / 3_600_000);
-    return t ? t("claude.hoursAgo", { count: n }) : `${n}h ago`;
+    return t ? t("hoursAgo", { count: n }) : `${n}h ago`;
   }
   const n = Math.floor(diff / 86_400_000);
-  return t ? t("claude.daysAgo", { count: n }) : `${n}d ago`;
+  return t ? t("daysAgo", { count: n }) : `${n}d ago`;
 }
 
 export function formatDuration(ms: number): string {

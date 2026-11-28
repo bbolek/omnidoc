@@ -105,7 +105,7 @@ class PluginManager {
     } catch (err) {
       log.error("pluginManager.executeCommand", `handler error for "${id}"`, err);
       showToast({
-        message: i18n.t("plugins.commandFailed", {
+        message: i18n.t("commandFailed", {
           label: cmd.label,
           error: err instanceof Error ? err.message : String(err),
         }),
@@ -167,7 +167,7 @@ class PluginManager {
       );
     } catch (err) {
       log.error("pluginManager.loadPlugin", `id=${pluginId} threw during execution`, err);
-      showToast({ message: i18n.t("plugins.pluginLoadFailed", { id: pluginId }), type: "error" });
+      showToast({ message: i18n.t("pluginLoadFailed", { id: pluginId }), type: "error" });
     }
 
     this.notify();
@@ -238,7 +238,7 @@ class PluginManager {
         (c) => c.pluginId === "core" && c.shortcut === shortcut,
       );
       if (taken) {
-        const msg = i18n.t("plugins.shortcutTaken", {
+        const msg = i18n.t("shortcutTaken", {
           id: pluginId,
           shortcut,
           label: taken.label,

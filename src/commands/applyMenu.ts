@@ -73,7 +73,7 @@ function serializeNodes(
         out.push({
           kind: "command",
           id: "__noRecents",
-          label: i18n.t("menu.noRecentFiles"),
+          label: i18n.t("noRecentFiles"),
           enabled: false,
         });
       } else {

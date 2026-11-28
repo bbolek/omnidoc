@@ -12,7 +12,7 @@ import { MenuBar } from "./MenuBar";
 const win = getCurrentWindow();
 
 export function Titlebar() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("layout");
   const platform = useUiStore((s) => s.platform);
   const claudeDrawerVisible = useUiStore((s) => s.claudeDrawerVisible);
   const toggleClaudeDrawer = useUiStore((s) => s.toggleClaudeDrawer);
@@ -82,8 +82,8 @@ export function Titlebar() {
                     type="button"
                     title={
                       disabled
-                        ? t("layout.titlebar.clickToEnable", { path: f.path })
-                        : t("layout.titlebar.clickToDisable", { path: f.path })
+                        ? t("titlebar.clickToEnable", { path: f.path })
+                        : t("titlebar.clickToDisable", { path: f.path })
                     }
                     onClick={() => setFolderDisabled(f.path, !disabled)}
                     style={{
@@ -158,8 +158,8 @@ export function Titlebar() {
           onClick={toggleClaudeDrawer}
           title={
             anyLive
-              ? t("layout.claude.liveTailing")
-              : t("layout.claude.toggleDrawer")
+              ? t("claude.liveTailing")
+              : t("claude.toggleDrawer")
           }
         >
           <Sparkles size={13} />
@@ -179,17 +179,17 @@ export function Titlebar() {
         <div className="titlebar-no-drag" style={{ display: "flex", alignItems: "stretch", alignSelf: "stretch" }}>
           <WindowControl
             icon={<Minus size={12} />}
-            title={t("layout.window.minimize")}
+            title={t("window.minimize")}
             onClick={() => win.minimize()}
           />
           <WindowControl
             icon={<Square size={12} />}
-            title={t("layout.window.maximize")}
+            title={t("window.maximize")}
             onClick={() => win.toggleMaximize()}
           />
           <WindowControl
             icon={<X size={12} />}
-            title={t("layout.window.close")}
+            title={t("window.close")}
             onClick={() => win.close()}
             danger
           />

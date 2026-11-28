@@ -15,13 +15,13 @@ export function CostMeter({
   cost: SessionCost;
   live: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("claude");
   const total = cost.total;
   const segments: Array<[string, number, string]> = [
-    [t("claude.costInput"), total.inputTokens, "#388bfd"],
-    [t("claude.costOutput"), total.outputTokens, "#8250df"],
-    [t("claude.costCacheWrite"), total.cacheWriteTokens, "#bf8700"],
-    [t("claude.costCacheRead"), total.cacheReadTokens, "#1f883d"],
+    [t("costInput"), total.inputTokens, "#388bfd"],
+    [t("costOutput"), total.outputTokens, "#8250df"],
+    [t("costCacheWrite"), total.cacheWriteTokens, "#bf8700"],
+    [t("costCacheRead"), total.cacheReadTokens, "#1f883d"],
   ];
   const sum = segments.reduce((a, [, n]) => a + n, 0) || 1;
   const hasSub = cost.sub.totalTokens > 0;
@@ -40,14 +40,14 @@ export function CostMeter({
           {!total.modelKnown && total.totalTokens > 0 && (
             <span
               className="claude-cost-nopricing"
-              title={t("claude.modelNotInPricing")}
+              title={t("modelNotInPricing")}
             >
-              {t("claude.tokensOnly")}
+              {t("tokensOnly")}
             </span>
           )}
         </span>
         {hasSub && (
-          <span className="claude-cost-split" title={t("claude.mainVsSubCost")}>
+          <span className="claude-cost-split" title={t("mainVsSubCost")}>
             <span>
               <span
                 className="claude-cost-split-dot"
@@ -65,15 +65,15 @@ export function CostMeter({
           </span>
         )}
         {live && (
-          <div className="claude-cost-live" title={t("claude.liveTailingThis")}>
+          <div className="claude-cost-live" title={t("liveTailingThis")}>
             <span className="claude-pulse-dot" />
-            <span>{t("claude.live")}</span>
+            <span>{t("live")}</span>
           </div>
         )}
       </div>
 
       {total.totalTokens > 0 && (
-        <div className="claude-cost-bar" title={t("claude.tokenMix")}>
+        <div className="claude-cost-bar" title={t("tokenMix")}>
           {segments.map(([label, n, color]) => {
             const pct = (n / sum) * 100;
             if (pct <= 0) return null;

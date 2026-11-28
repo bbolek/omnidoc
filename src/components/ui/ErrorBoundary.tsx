@@ -105,7 +105,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
           <div style={{ color: "var(--color-text)", fontWeight: 600 }}>
-            {i18n.t("ui.errorBoundary.failedToRender", { label: this.props.label })}
+            {i18n.t("ui:errorBoundary.failedToRender", { label: this.props.label })}
           </div>
           <div
             style={{
@@ -131,7 +131,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               cursor: "pointer",
             }}
           >
-            {i18n.t("common.retry")}
+            {i18n.t("common:retry")}
           </button>
         </div>
       </div>

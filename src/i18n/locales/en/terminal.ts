@@ -1,10 +1,10 @@
 export default {
-  "terminal.noTerminals": "No terminals",
-  "terminal.newTerminal": "New Terminal",
-  "terminal.splitTerminal": "Split Terminal",
-  "terminal.closePane": "Close Pane",
-  "terminal.closeTerminal": "Close terminal",
-  "terminal.hideTerminalPanel": "Hide Terminal Panel",
-  "terminal.noFolder": "no folder",
-  "terminal.newClaude": "new claude",
-} as Record<string, string>;
+  "noTerminals": "No terminals",
+  "newTerminal": "New Terminal",
+  "splitTerminal": "Split Terminal",
+  "closePane": "Close Pane",
+  "closeTerminal": "Close terminal",
+  "hideTerminalPanel": "Hide Terminal Panel",
+  "noFolder": "no folder",
+  "newClaude": "new claude",
+} as const;

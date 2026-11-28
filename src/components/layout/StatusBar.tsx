@@ -14,7 +14,9 @@ import { ThemeEditor } from "../ui/ThemeEditor";
 import type { ThemeDefinition } from "../../types";
 
 export function StatusBar() {
-  const { t } = useTranslation();
+  // layout = status chrome, commands = shared format feedback messages.
+  const { t } = useTranslation("layout");
+  const { t: tc } = useTranslation("commands");
   const { tabs, activeTabId, updateTabContent } = useFileStore();
   const { themeName, setTheme } = useThemeStore();
   const { zoomLevel, increaseZoom, decreaseZoom, resetZoom } = useUiStore();
@@ -47,12 +49,12 @@ export function StatusBar() {
     if (!activeTab || !fileType) return;
     const { result, error } = formatContent(activeTab.content, fileType, ext);
     if (error) {
-      showToast({ message: t("commands.format.failed", { error }), type: "error" });
+      showToast({ message: tc("format.failed", { error }), type: "error" });
     } else if (result !== activeTab.content) {
       updateTabContent(activeTab.id, result);
-      showToast({ message: t("commands.format.formatted"), type: "success" });
+      showToast({ message: tc("format.formatted"), type: "success" });
     } else {
-      showToast({ message: t("commands.format.alreadyFormatted"), type: "info" });
+      showToast({ message: tc("format.alreadyFormatted"), type: "info" });
     }
   };
 
@@ -73,7 +75,7 @@ export function StatusBar() {
                   {activeTab.fileInfo.line_count != null && (
                     <>
                       <div className="status-separator" />
-                      <span className="status-item">{t("layout.status.lines", { count: activeTab.fileInfo.line_count })}</span>
+                      <span className="status-item">{t("status.lines", { count: activeTab.fileInfo.line_count })}</span>
                     </>
                   )}
                 </>
@@ -81,7 +83,7 @@ export function StatusBar() {
               {words != null && (
                 <>
                   <div className="status-separator" />
-                  <span className="status-item">{t("layout.status.wordsReadTime", { words, minutes: readTime })}</span>
+                  <span className="status-item">{t("status.wordsReadTime", { words, minutes: readTime })}</span>
                 </>
               )}
             </>
@@ -94,7 +96,7 @@ export function StatusBar() {
           <div className="status-item" style={{ display: "flex", alignItems: "center", gap: 0 }}>
             <button
               onClick={decreaseZoom}
-              title={t("layout.status.zoomOutTitle")}
+              title={t("status.zoomOutTitle")}
               disabled={zoomLevel <= 0.5}
               style={{ display: "flex", alignItems: "center", padding: "0 3px", opacity: zoomLevel <= 0.5 ? 0.4 : 1 }}
             >
@@ -102,14 +104,14 @@ export function StatusBar() {
             </button>
             <button
               onClick={resetZoom}
-              title={t("layout.status.zoomResetTitle")}
+              title={t("status.zoomResetTitle")}
               style={{ padding: "0 4px", minWidth: 36, textAlign: "center" }}
             >
               {Math.round(zoomLevel * 100)}%
             </button>
             <button
               onClick={increaseZoom}
-              title={t("layout.status.zoomInTitle")}
+              title={t("status.zoomInTitle")}
               disabled={zoomLevel >= 2.0}
               style={{ display: "flex", alignItems: "center", padding: "0 3px", opacity: zoomLevel >= 2.0 ? 0.4 : 1 }}
             >
@@ -123,11 +125,11 @@ export function StatusBar() {
               <div className="status-item">
                 <button
                   onClick={handleFormat}
-                  title={t("layout.status.formatTitle")}
+                  title={t("status.formatTitle")}
                   style={{ display: "flex", alignItems: "center", gap: 4 }}
                 >
                   <Wand2 size={11} />
-                  {t("layout.status.format")}
+                  {t("status.format")}
                 </button>
               </div>
               <div className="status-separator" />
@@ -138,7 +140,7 @@ export function StatusBar() {
             <button
               ref={themeButtonRef}
               onClick={() => setShowThemePicker((v) => !v)}
-              title={t("layout.status.switchTheme")}
+              title={t("status.switchTheme")}
             >
               {THEMES.find((t) => t.name === themeName)?.label ?? themeName}
             </button>
@@ -181,7 +183,7 @@ export function StatusBar() {
                         color: "var(--color-text-muted)",
                       }}
                     >
-                      {t("layout.status.builtinThemes")}
+                      {t("status.builtinThemes")}
                     </div>
                     {builtinThemes.map((theme) => (
                       <ThemePickerRow
@@ -213,7 +215,7 @@ export function StatusBar() {
                             color: "var(--color-text-muted)",
                           }}
                         >
-                          {t("layout.status.myThemes")}
+                          {t("status.myThemes")}
                         </div>
                         {userThemes.map((theme) => (
                           <ThemePickerRow
@@ -261,7 +263,7 @@ export function StatusBar() {
                       }}
                     >
                       <Plus size={13} />
-                      {t("layout.status.createTheme")}
+                      {t("status.createTheme")}
                     </button>
                   </motion.div>
                 </>
@@ -294,7 +296,7 @@ interface ThemePickerRowProps {
 }
 
 function ThemePickerRow({ theme, isActive, onSelect, onEdit }: ThemePickerRowProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("layout");
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -340,7 +342,7 @@ function ThemePickerRow({ theme, isActive, onSelect, onEdit }: ThemePickerRowPro
       {onEdit && (hovered || isActive) && (
         <button
           onClick={(e) => { e.stopPropagation(); onEdit(); }}
-          title={t("layout.status.editTheme")}
+          title={t("status.editTheme")}
           style={{
             background: "none",
             border: "none",
@@ -365,3 +367,4 @@ function ThemePickerRow({ theme, isActive, onSelect, onEdit }: ThemePickerRowPro
     </div>
   );
 }
+

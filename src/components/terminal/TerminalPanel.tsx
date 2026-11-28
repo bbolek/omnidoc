@@ -83,7 +83,7 @@ function TerminalPaneContent({
   isOnlyPane: boolean;
   isLastPane: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("terminal");
   // useShallow: zustand v5 compares snapshots with Object.is, and
   // `.filter(...)` returns a new array every call — without shallow equality
   // React throws #185 "Maximum update depth exceeded" on mount.
@@ -161,7 +161,7 @@ function TerminalPaneContent({
       folderForNewTerminal(),
       claudeBinary ?? null,
       pane.id,
-      t("terminal.newClaude")
+      t("newClaude")
     );
   };
 
@@ -176,7 +176,7 @@ function TerminalPaneContent({
         <div className="terminal-tabs-left">
           {terminals.length === 0 ? (
             <span className="terminal-empty-hint">
-              <TerminalSquare size={13} /> {t("terminal.noTerminals")}
+              <TerminalSquare size={13} /> {t("noTerminals")}
             </span>
           ) : (
             terminals.map((term) => {
@@ -198,7 +198,7 @@ function TerminalPaneContent({
                         }
                       : undefined
                   }
-                  title={term.folderPath ?? t("terminal.noFolder")}
+                  title={term.folderPath ?? t("noFolder")}
                 >
                   <TerminalSquare size={12} />
                   <span className="terminal-tab-name">{term.name}</span>
@@ -208,7 +208,7 @@ function TerminalPaneContent({
                       e.stopPropagation();
                       removeTerminal(term.id);
                     }}
-                    aria-label={t("terminal.closeTerminal")}
+                    aria-label={t("closeTerminal")}
                   >
                     <X size={11} />
                   </button>
@@ -232,14 +232,14 @@ function TerminalPaneContent({
           <button
             className="terminal-action-btn"
             onClick={handleNewTerminal}
-            title={t("terminal.newTerminal")}
+            title={t("newTerminal")}
           >
             <Plus size={13} />
           </button>
           <button
             className="terminal-action-btn"
             onClick={handleSplit}
-            title={t("terminal.splitTerminal")}
+            title={t("splitTerminal")}
           >
             <SplitSquareHorizontal size={13} />
           </button>
@@ -247,7 +247,7 @@ function TerminalPaneContent({
             <button
               className="terminal-action-btn"
               onClick={() => closePane(pane.id)}
-              title={t("terminal.closePane")}
+              title={t("closePane")}
             >
               <X size={13} />
             </button>
@@ -256,7 +256,7 @@ function TerminalPaneContent({
             <button
               className="terminal-action-btn"
               onClick={() => setPanelVisible(false)}
-              title={t("terminal.hideTerminalPanel")}
+              title={t("hideTerminalPanel")}
             >
               <ChevronDown size={13} />
             </button>

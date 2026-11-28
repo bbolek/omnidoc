@@ -24,7 +24,7 @@ const HORIZONTAL_PADDING = 64;
  * which mounts an interactive slide list into our container.
  */
 export function PptxViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const hostRef = useRef<HTMLDivElement | null>(null);
   const slidesRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -132,12 +132,12 @@ export function PptxViewer({ tab }: Props) {
     >
       {loading && (
         <div style={{ padding: 24, fontSize: 13, color: "var(--color-text-muted)" }}>
-          {t("viewerA.loadingPresentation")}
+          {t("loadingPresentation")}
         </div>
       )}
       {error && (
         <div style={{ padding: 24, fontSize: 13, color: "var(--color-danger, #cf222e)" }}>
-          {t("viewerA.failedToOpenPresentation", { error })}
+          {t("failedToOpenPresentation", { error })}
         </div>
       )}
       {/* Sized wrapper reserves the post-scale footprint so scroll height

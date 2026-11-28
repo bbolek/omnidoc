@@ -34,7 +34,7 @@ export function PlainTextEditor({
   placeholder,
   language,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("editor");
   const { updateTabContent, saveTabContent, discardTabChanges } = useFileStore();
   const { themeName } = useThemeStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -193,21 +193,21 @@ export function PlainTextEditor({
           }}
         >
           <span>
-            {lineCount} {lineCount === 1 ? t("editor.line") : t("editor.lines")}
+            {lineCount} {lineCount === 1 ? t("line") : t("lines")}
           </span>
           {tab.isDirty && (
-            <span style={{ color: "var(--color-accent)" }}>{t("editor.unsavedChanges")}</span>
+            <span style={{ color: "var(--color-accent)" }}>{t("unsavedChanges")}</span>
           )}
           <div style={{ flex: 1 }} />
           {tab.isDirty && (
             <button
               type="button"
               onClick={handleDiscard}
-              title={t("editor.discardChanges")}
+              title={t("discardChanges")}
               style={toolbarButtonStyle(false)}
             >
               <RotateCcw size={12} />
-              {t("editor.discard")}
+              {t("discard")}
             </button>
           )}
           <button
@@ -215,12 +215,12 @@ export function PlainTextEditor({
             onClick={handleSave}
             disabled={!tab.isDirty || saving}
             title={
-              saving ? t("editor.saving") : tab.isDirty ? t("editor.saveShortcut") : t("editor.noUnsavedChanges")
+              saving ? t("saving") : tab.isDirty ? t("saveShortcut") : t("noUnsavedChanges")
             }
             style={toolbarButtonStyle(true, !tab.isDirty || saving)}
           >
             <Save size={12} />
-            {saving ? t("editor.saving") : t("editor.save")}
+            {saving ? t("saving") : t("save")}
           </button>
         </div>
       )}

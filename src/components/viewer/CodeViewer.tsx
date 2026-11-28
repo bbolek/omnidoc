@@ -18,7 +18,7 @@ const MODES = ["view", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function CodeViewer({ tab, ext }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const { themeName } = useThemeStore();
   const [html, setHtml] = useState("");
   const [mode, setMode] = useState<Mode>("view");
@@ -54,7 +54,7 @@ export function CodeViewer({ tab, ext }: Props) {
         <span style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>{lang}</span>
         {editing && tab.isDirty && (
           <span style={{ color: "var(--color-accent)" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
         <div style={{ flex: 1 }} />

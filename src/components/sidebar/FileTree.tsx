@@ -161,7 +161,7 @@ interface InlineInputProps {
 }
 
 function InlineInput({ depth, type, onConfirm, onCancel }: InlineInputProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -192,7 +192,7 @@ function InlineInput({ depth, type, onConfirm, onCancel }: InlineInputProps) {
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={onCancel}
-        placeholder={t(type === "folder" ? "sidebarA.folderName" : "sidebarA.fileName")}
+        placeholder={t(type === "folder" ? "folderName" : "fileName")}
         style={{
           flex: 1, minWidth: 0,
           background: "var(--color-bg-inset)",
@@ -218,7 +218,7 @@ interface TreeNodeProps {
 }
 
 function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const expanded = useTreeStore((s) => s.expandedFolders.has(entry.path));
   const setFolderExpanded = useTreeStore((s) => s.setFolderExpanded);
   const [children, setChildren] = useState<FileEntry[]>([]);
@@ -403,8 +403,8 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
 
   const handleDelete = async () => {
     setContextMenu(null);
-    const kind = t(entry.is_dir ? "sidebarA.folder" : "sidebarA.file");
-    const ok = window.confirm(t("sidebarA.deleteConfirm", { kind, name: entry.name }));
+    const kind = t(entry.is_dir ? "folder" : "file");
+    const ok = window.confirm(t("deleteConfirm", { kind, name: entry.name }));
     if (!ok) return;
     try {
       await invoke("delete_path", { path: entry.path });
@@ -444,7 +444,7 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
     } catch (err) {
       console.error("Paste failed:", err);
       window.alert(
-        t("sidebarA.pasteFailed", { message: err instanceof Error ? err.message : String(err) })
+        t("pasteFailed", { message: err instanceof Error ? err.message : String(err) })
       );
     }
   };
@@ -516,7 +516,7 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
         {!isRenaming && (hovered || starred) && (
           <button
             onClick={(e) => { e.stopPropagation(); toggleStar(entry.path); }}
-            title={t(starred ? "sidebarA.removeStarred" : "sidebarA.addStarred")}
+            title={t(starred ? "removeStarred" : "addStarred")}
             style={{
               background: "none", border: "none",
               padding: "1px 2px", cursor: "pointer",
@@ -545,7 +545,7 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
           >
             {loading ? (
               <div style={{ paddingLeft: 8 + (depth + 1) * 14 + 18, paddingTop: 2, paddingBottom: 2, fontSize: 11, color: "var(--color-text-muted)" }}>
-                {t("sidebarA.loading")}
+                {t("loading")}
               </div>
             ) : (
               <>
@@ -575,22 +575,22 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
       {contextMenu && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y} onClose={() => setContextMenu(null)}>
           {!entry.is_dir && (
-            <ContextMenuItem label={t("sidebarA.open")} onClick={() => { handleFileOpen(); setContextMenu(null); }} />
+            <ContextMenuItem label={t("open")} onClick={() => { handleFileOpen(); setContextMenu(null); }} />
           )}
           {entry.is_dir && (
             <>
               <ContextMenuItem
-                label={t("sidebarA.newFile")}
+                label={t("newFile")}
                 icon={<FilePlus size={13} />}
                 onClick={() => handleNewItem("file")}
               />
               <ContextMenuItem
-                label={t("sidebarA.newFolder")}
+                label={t("newFolder")}
                 icon={<FolderPlus size={13} />}
                 onClick={() => handleNewItem("folder")}
               />
               <ContextMenuItem
-                label={t("sidebarA.openTerminalHere")}
+                label={t("openTerminalHere")}
                 icon={<TerminalSquare size={13} />}
                 onClick={() => {
                   void spawnTerminalForFolder(entry.path);
@@ -600,27 +600,27 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
               <ContextMenuSeparator />
             </>
           )}
-          <ContextMenuItem label={t("sidebarA.cut")} icon={<Scissors size={13} />} onClick={handleCut} />
-          <ContextMenuItem label={t("sidebarA.copy")} icon={<Copy size={13} />} onClick={handleCopy} />
+          <ContextMenuItem label={t("cut")} icon={<Scissors size={13} />} onClick={handleCut} />
+          <ContextMenuItem label={t("copy")} icon={<Copy size={13} />} onClick={handleCopy} />
           {clipboardItem && (
             <ContextMenuItem
-              label={entry.is_dir ? t("sidebarA.pasteInto", { name: entry.name }) : t("sidebarA.paste")}
+              label={entry.is_dir ? t("pasteInto", { name: entry.name }) : t("paste")}
               icon={<Clipboard size={13} />}
               onClick={handlePaste}
             />
           )}
           <ContextMenuSeparator />
-          <ContextMenuItem label={t("sidebarA.rename")} icon={<Pencil size={13} />} onClick={startRename} />
-          <ContextMenuItem label={t("sidebarA.delete")} icon={<Trash2 size={13} />} danger onClick={handleDelete} />
+          <ContextMenuItem label={t("rename")} icon={<Pencil size={13} />} onClick={startRename} />
+          <ContextMenuItem label={t("delete")} icon={<Trash2 size={13} />} danger onClick={handleDelete} />
           <ContextMenuSeparator />
           <ContextMenuItem
-            label={t(starred ? "sidebarA.removeStarred" : "sidebarA.addStarred")}
+            label={t(starred ? "removeStarred" : "addStarred")}
             icon={<Star size={13} />}
             onClick={() => { toggleStar(entry.path); setContextMenu(null); }}
           />
           <ContextMenuSeparator />
           <ContextMenuItem
-            label={t("sidebarA.showInFolder")}
+            label={t("showInFolder")}
             icon={<ExternalLink size={13} />}
             onClick={() => {
               invoke("show_in_folder", { path: entry.path }).catch((err) =>
@@ -630,8 +630,8 @@ function TreeNode({ entry, depth, parentPath }: TreeNodeProps) {
             }}
           />
           <ContextMenuSeparator />
-          <ContextMenuItem label={t("sidebarA.copyPath")} onClick={() => { navigator.clipboard.writeText(entry.path); setContextMenu(null); }} />
-          <ContextMenuItem label={t("sidebarA.copyName")} onClick={() => { navigator.clipboard.writeText(entry.name); setContextMenu(null); }} />
+          <ContextMenuItem label={t("copyPath")} onClick={() => { navigator.clipboard.writeText(entry.path); setContextMenu(null); }} />
+          <ContextMenuItem label={t("copyName")} onClick={() => { navigator.clipboard.writeText(entry.name); setContextMenu(null); }} />
         </ContextMenu>
       )}
     </>
@@ -713,7 +713,7 @@ interface StarredSectionProps {
 }
 
 function StarredSection({ starredPaths, onToggleStar }: StarredSectionProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const [collapsed, setCollapsed] = useState(false);
   const { openFile, tabs, activeTabId } = useFileStore();
 
@@ -743,7 +743,7 @@ function StarredSection({ starredPaths, onToggleStar }: StarredSectionProps) {
         }}
       >
         <Star size={11} fill="currentColor" style={{ color: "#d19a66", opacity: 0.9 }} />
-        <span style={{ flex: 1, textAlign: "left" }}>{t("sidebarA.starred")}</span>
+        <span style={{ flex: 1, textAlign: "left" }}>{t("starred")}</span>
         {collapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
       </button>
 
@@ -774,7 +774,7 @@ function StarredSection({ starredPaths, onToggleStar }: StarredSectionProps) {
                   <span className="tree-item-name">{name}</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); onToggleStar(path); }}
-                    title={t("sidebarA.removeStarred")}
+                    title={t("removeStarred")}
                     style={{
                       background: "none", border: "none", padding: "1px 2px",
                       cursor: "pointer", color: "#d19a66",
@@ -807,7 +807,7 @@ function StarredSection({ starredPaths, onToggleStar }: StarredSectionProps) {
  * handler directly, and surface a toast when the file can't be located.
  */
 function ExplorerToolbar() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const activeTabId = useFileStore((s) => s.activeTabId);
   const hasActive = activeTabId !== null;
 
@@ -832,7 +832,7 @@ function ExplorerToolbar() {
     if (!owning) {
       showToast({
         type: "warning",
-        message: t("sidebarA.activeFileNotInWorkspace"),
+        message: t("activeFileNotInWorkspace"),
       });
       return;
     }
@@ -864,7 +864,7 @@ function ExplorerToolbar() {
       <button
         onClick={handleFocusSelected}
         disabled={!hasActive}
-        title={t("sidebarA.focusSelectedFile")}
+        title={t("focusSelectedFile")}
         style={{
           background: "none",
           border: "none",
@@ -897,7 +897,7 @@ function ExplorerToolbar() {
  * The empty state matches the legacy single-folder experience.
  */
 export function FileTree() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const folders = useFileStore((s) => s.folders);
   const addFolder = useFileStore((s) => s.addFolder);
   const replaceFolders = useFileStore((s) => s.replaceFolders);
@@ -922,12 +922,12 @@ export function FileTree() {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: 16, gap: 12, color: "var(--color-text-muted)", fontSize: 13, textAlign: "center" }}>
         <FolderPlus size={32} strokeWidth={1.5} />
-        <div>{t("sidebarA.noFolderOpen")}</div>
+        <div>{t("noFolderOpen")}</div>
         <button
           onClick={handleOpenFolder}
           style={{ background: "var(--color-accent)", color: "var(--color-accent-fg)", border: "none", borderRadius: "var(--radius)", padding: "6px 14px", cursor: "pointer", fontSize: 13, fontFamily: "Inter, sans-serif" }}
         >
-          {t("sidebarA.openFolder")}
+          {t("openFolder")}
         </button>
       </div>
     );
@@ -948,7 +948,7 @@ export function FileTree() {
       {folders.map((folder) => (
         <ErrorBoundary
           key={folder.path}
-          label={t("sidebarA.folderSectionFailed", { name: folder.name || folder.path })}
+          label={t("folderSectionFailed", { name: folder.name || folder.path })}
         >
           <FolderSection folder={folder} />
         </ErrorBoundary>
@@ -957,7 +957,7 @@ export function FileTree() {
       {/* Add Folder affordance — adds a folder without closing tabs */}
       <button
         onClick={handleAddFolder}
-        title={t("sidebarA.addToWorkspaceTitle")}
+        title={t("addToWorkspaceTitle")}
         style={{
           margin: "6px 8px 10px",
           padding: "5px 8px",
@@ -983,7 +983,7 @@ export function FileTree() {
         }}
       >
         <FolderPlus size={12} />
-        {t("sidebarA.addToWorkspaceTitle")}
+        {t("addToWorkspaceTitle")}
       </button>
     </div>
   );
@@ -996,7 +996,7 @@ interface FolderSectionProps {
 }
 
 function FolderSection({ folder }: FolderSectionProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("sidebarA");
   const currentFolder = folder.path;
   const tree = folder.tree;
   const setFolderTree = useFileStore((s) => s.setFolderTree);
@@ -1385,7 +1385,7 @@ function FolderSection({ folder }: FolderSectionProps) {
         }).catch((err) => {
           console.error("Paste failed:", err);
           window.alert(
-            t("sidebarA.pasteFailed", { message: err instanceof Error ? err.message : String(err) })
+            t("pasteFailed", { message: err instanceof Error ? err.message : String(err) })
           );
         });
         return;
@@ -1409,7 +1409,7 @@ function FolderSection({ folder }: FolderSectionProps) {
       const isDir = el.dataset.isDir === "true";
       const name  = focusedPath.split("/").pop() ?? focusedPath;
       const ok = window.confirm(
-        t("sidebarA.deleteConfirm", { kind: t(isDir ? "sidebarA.folder" : "sidebarA.file"), name })
+        t("deleteConfirm", { kind: t(isDir ? "folder" : "file"), name })
       );
       if (!ok) return;
       invoke("delete_path", { path: focusedPath })
@@ -1512,7 +1512,7 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Collapse toggle */}
           <button
             onClick={() => setFolderCollapsed(currentFolder, !collapsed)}
-            title={t(collapsed ? "sidebarA.expandFolder" : "sidebarA.collapseFolder")}
+            title={t(collapsed ? "expandFolder" : "collapseFolder")}
             style={{ background: "none", border: "none", padding: "2px 2px", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center", flexShrink: 0 }}
           >
             {collapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
@@ -1526,7 +1526,7 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Open Terminal rooted in this folder */}
           <button
             onClick={() => { void spawnTerminalForFolder(currentFolder); }}
-            title={t("sidebarA.openTerminalHere")}
+            title={t("openTerminalHere")}
             style={{ background: "none", border: "none", padding: "2px 3px", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center", borderRadius: "var(--radius-sm)", flexShrink: 0 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text)"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text-muted)"; }}
@@ -1537,7 +1537,7 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Manual refresh */}
           <button
             onClick={() => refreshAll()}
-            title={t("sidebarA.refreshFolder")}
+            title={t("refreshFolder")}
             style={{ background: "none", border: "none", padding: "2px 3px", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center", borderRadius: "var(--radius-sm)", flexShrink: 0 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text)"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text-muted)"; }}
@@ -1548,7 +1548,7 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Collapse All children */}
           <button
             onClick={() => { collapseAllUnder(currentFolder); setFocusedPath(null); }}
-            title={t("sidebarA.collapseAll")}
+            title={t("collapseAll")}
             style={{ background: "none", border: "none", padding: "2px 3px", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center", borderRadius: "var(--radius-sm)", flexShrink: 0 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text)"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text-muted)"; }}
@@ -1559,7 +1559,7 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Close folder */}
           <button
             onClick={() => removeFolder(currentFolder)}
-            title={t("sidebarA.closeFolder")}
+            title={t("closeFolder")}
             style={{ background: "none", border: "none", padding: "2px 3px", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center", borderRadius: "var(--radius-sm)", flexShrink: 0 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#cf222e"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--color-text-muted)"; }}
@@ -1586,7 +1586,7 @@ function FolderSection({ folder }: FolderSectionProps) {
               ref={searchInputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("sidebarA.searchFiles")}
+              placeholder={t("searchFiles")}
               style={{ width: "100%", boxSizing: "border-box", background: "var(--color-bg-inset)", border: "1px solid var(--color-border-muted)", borderRadius: "var(--radius-sm)", padding: "4px 24px", fontSize: 12, color: "var(--color-text)", fontFamily: "Inter, sans-serif", outline: "none" }}
               onFocus={(e) => { e.currentTarget.style.borderColor = "var(--color-accent)"; }}
               onBlur={(e)  => { e.currentTarget.style.borderColor = "var(--color-border-muted)"; }}
@@ -1609,9 +1609,9 @@ function FolderSection({ folder }: FolderSectionProps) {
           {/* Tree or search results */}
           {isFiltered ? (
             isSearching ? (
-              <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--color-text-muted)" }}>{t("sidebarA.searching")}</div>
+              <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--color-text-muted)" }}>{t("searching")}</div>
             ) : searchResults.length === 0 ? (
-              <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--color-text-muted)" }}>{t("sidebarA.noFilesFound")}</div>
+              <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--color-text-muted)" }}>{t("noFilesFound")}</div>
             ) : (
               searchResults.map((entry) => (
                 <SearchResultRow key={entry.path} entry={entry} rootFolder={currentFolder} />
@@ -1640,3 +1640,5 @@ function FolderSection({ folder }: FolderSectionProps) {
     </TreeNavContext.Provider>
   );
 }
+
+

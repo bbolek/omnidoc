@@ -15,7 +15,7 @@ const MODES = ["table", "edit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function CsvViewer({ tab }: Props) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("viewerA");
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +91,7 @@ export function CsvViewer({ tab }: Props) {
         <ModeToggle modes={MODES} value={mode} onChange={setMode} />
         {mode === "table" && !error && (
           <span>
-            {t("viewerA.rowsColumns", {
+            {t("rowsColumns", {
               rows: sortedRows.length,
               columns: headers.length,
             })}
@@ -99,18 +99,18 @@ export function CsvViewer({ tab }: Props) {
         )}
         {mode === "edit" && tab.isDirty && (
           <span style={{ color: "var(--color-accent)" }}>
-            {t("viewerA.unsaved")}
+            {t("unsaved")}
           </span>
         )}
         {error && mode === "table" && (
           <span style={{ color: "#cf222e" }}>
-            {t("viewerA.csvParseError", { error })}
+            {t("csvParseError", { error })}
           </span>
         )}
         {mode === "table" && totalPages > 1 && (
           <>
             <span style={{ marginLeft: "auto" }}>
-              {t("viewerA.pageOf", { page: page + 1, totalPages })}
+              {t("pageOf", { page: page + 1, totalPages })}
             </span>
             <button
               disabled={page === 0}
@@ -134,7 +134,7 @@ export function CsvViewer({ tab }: Props) {
         <PlainTextEditor tab={tab} showToolbar showLineNumbers monospace />
       ) : error ? (
         <div style={{ padding: 24, color: "#cf222e", fontSize: 13 }}>
-          {t("viewerA.csvParseError", { error })}
+          {t("csvParseError", { error })}
         </div>
       ) : (
         <div className="selectable fade-in" style={{ flex: 1, overflow: "auto" }}>
