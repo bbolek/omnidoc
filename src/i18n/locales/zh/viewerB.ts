@@ -1,10 +1,10 @@
 /** 查看器组件（B 批）：Markdown 查看器、演示模式、标注块、Mermaid 图表、
- * 小地图/模式切换与查看器路由。 */
+ * 地地图/模式切换与查看器路由。 */
 export default {
   "present": "演示",
   "presentTitle": "演示 (Ctrl+Shift+P)",
-  "expandSection": "展开小节",
-  "collapseSection": "收起小节",
+  "expandSection": "展开地节",
+  "collapseSection": "收起地节",
   "expandAll": "展开（Ctrl+点击：全部）",
   "collapseAll": "收起（Ctrl+点击：全部）",
   "openMarkdownToPresent": "打开 Markdown 文件即可开始演示",
@@ -38,3 +38,4 @@ export default {
   "modeSource": "源码",
   "modeTree": "树",
 } as const;
+

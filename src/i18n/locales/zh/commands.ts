@@ -5,7 +5,7 @@ export default {
   "category.edit": "编辑",
   "category.view": "视图",
   "category.terminal": "终端",
-  "category.go": "跳转",
+  "category.go": "转到",
   "category.help": "帮助",
 
   "file.openFile": "打开文件…",
@@ -25,8 +25,8 @@ export default {
 
   "view.toggleSidebar": "切换侧边栏",
   "view.toggleTerminal": "切换终端",
-  "view.toggleSplitView": "切换分屏视图",
-  "view.toggleMinimap": "切换小地图",
+  "view.toggleSplitView": "切换拆分视图",
+  "view.toggleMinimap": "切换缩略图",
   "view.zenMode": "切换禅模式",
   "view.fullscreen": "切换全屏",
   "view.presentation": "开始演示",
@@ -50,3 +50,4 @@ export default {
   "presentation.openMarkdown": "打开 Markdown 文件即可开始演示",
   "presentation.markdownOnly": "演示模式仅适用于 Markdown 文件",
 } as const;
+
