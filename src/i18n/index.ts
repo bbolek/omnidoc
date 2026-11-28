@@ -21,22 +21,22 @@ import enUi from "./locales/en/ui";
 import enViewerA from "./locales/en/viewerA";
 import enViewerB from "./locales/en/viewerB";
 import enWelcome from "./locales/en/welcome";
-import zhApp from "./locales/zh/app";
-import zhClaude from "./locales/zh/claude";
-import zhCommands from "./locales/zh/commands";
-import zhCommon from "./locales/zh/common";
-import zhEditor from "./locales/zh/editor";
-import zhLayout from "./locales/zh/layout";
-import zhMenu from "./locales/zh/menu";
-import zhPlugins from "./locales/zh/plugins";
-import zhSearch from "./locales/zh/search";
-import zhSidebarA from "./locales/zh/sidebarA";
-import zhSidebarB from "./locales/zh/sidebarB";
-import zhTerminal from "./locales/zh/terminal";
-import zhUi from "./locales/zh/ui";
-import zhViewerA from "./locales/zh/viewerA";
-import zhViewerB from "./locales/zh/viewerB";
-import zhWelcome from "./locales/zh/welcome";
+import zhHansApp from "./locales/zh-Hans/app";
+import zhHansClaude from "./locales/zh-Hans/claude";
+import zhHansCommands from "./locales/zh-Hans/commands";
+import zhHansCommon from "./locales/zh-Hans/common";
+import zhHansEditor from "./locales/zh-Hans/editor";
+import zhHansLayout from "./locales/zh-Hans/layout";
+import zhHansMenu from "./locales/zh-Hans/menu";
+import zhHansPlugins from "./locales/zh-Hans/plugins";
+import zhHansSearch from "./locales/zh-Hans/search";
+import zhHansSidebarA from "./locales/zh-Hans/sidebarA";
+import zhHansSidebarB from "./locales/zh-Hans/sidebarB";
+import zhHansTerminal from "./locales/zh-Hans/terminal";
+import zhHansUi from "./locales/zh-Hans/ui";
+import zhHansViewerA from "./locales/zh-Hans/viewerA";
+import zhHansViewerB from "./locales/zh-Hans/viewerB";
+import zhHansWelcome from "./locales/zh-Hans/welcome";
 
 /**
  * One namespace per module — the standard i18next layout. Components pick
@@ -67,17 +67,31 @@ export type AppNamespace = (typeof namespaces)[number];
 /** Catalog used when a component asks for no explicit namespace. */
 export const defaultNS: AppNamespace = "common";
 
-export const SUPPORTED_LANGUAGES = ["en", "zh"] as const;
+/**
+ * BCP-47 language codes. Simplified Chinese is explicitly `zh-Hans` (rather
+ * than the ambiguous bare `zh`) so Traditional Chinese systems resolve to a
+ * different code and fall back to English instead of being served Simplified
+ * text. Adding a real Traditional catalog later only means adding locales/zh-Hant/.
+ */
+export const SUPPORTED_LANGUAGES = ["en", "zh-Hans"] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
+function isTraditionalChinese(lower: string): boolean {
+  return lower.includes("hant") || /[-_](tw|hk|mo)([-_]|$)/.test(lower);
+}
+
 /**
- * Map an arbitrary BCP-47 tag (or browser language string) onto one of the
- * supported UI languages. Chinese (any regional variant) resolves to `zh`;
- * everything else falls back to English.
+ * Map an arbitrary BCP-47 tag onto one of the supported UI languages.
+ * - any `zh` variant that is not Traditional -> `zh-Hans`
+ * - Traditional Chinese (`zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`) -> English,
+ *   because only a Simplified catalog exists today
+ * - everything else -> English
  */
 export function normalizeLanguage(raw: string | null | undefined): AppLanguage {
   if (!raw) return "en";
-  return raw.toLowerCase().startsWith("zh") ? "zh" : "en";
+  const lower = raw.toLowerCase();
+  if (!lower.startsWith("zh")) return "en";
+  return isTraditionalChinese(lower) ? "en" : "zh-Hans";
 }
 
 /**
@@ -119,23 +133,23 @@ export const resources = {
     viewerB: enViewerB,
     welcome: enWelcome,
   },
-  zh: {
-    app: zhApp,
-    claude: zhClaude,
-    commands: zhCommands,
-    common: zhCommon,
-    editor: zhEditor,
-    layout: zhLayout,
-    menu: zhMenu,
-    plugins: zhPlugins,
-    search: zhSearch,
-    sidebarA: zhSidebarA,
-    sidebarB: zhSidebarB,
-    terminal: zhTerminal,
-    ui: zhUi,
-    viewerA: zhViewerA,
-    viewerB: zhViewerB,
-    welcome: zhWelcome,
+  "zh-Hans": {
+    app: zhHansApp,
+    claude: zhHansClaude,
+    commands: zhHansCommands,
+    common: zhHansCommon,
+    editor: zhHansEditor,
+    layout: zhHansLayout,
+    menu: zhHansMenu,
+    plugins: zhHansPlugins,
+    search: zhHansSearch,
+    sidebarA: zhHansSidebarA,
+    sidebarB: zhHansSidebarB,
+    terminal: zhHansTerminal,
+    ui: zhHansUi,
+    viewerA: zhHansViewerA,
+    viewerB: zhHansViewerB,
+    welcome: zhHansWelcome,
   },
 } as const;
 
@@ -163,7 +177,7 @@ export async function initI18n(): Promise<AppLanguage> {
     returnEmptyString: false,
   });
   initialized = true;
-  document.documentElement.lang = lng === "zh" ? "zh-CN" : "en";
+  document.documentElement.lang = lng === "zh-Hans" ? "zh-Hans" : "en";
   return lng;
 }
 

@@ -25,7 +25,7 @@ export default {
   "status.editTheme": "编辑主题",
 
   "tab.close": "关闭",
-  "tab.closeOthers": "关闭其它标签页",
+  "tab.closeOthers": "关闭其他标签页",
   "tab.closeToLeft": "关闭左侧标签页",
   "tab.closeToRight": "关闭右侧标签页",
   "tab.showInFolder": "在文件夹中显示",
@@ -57,3 +57,4 @@ export default {
   "sidebar.frontmatter": "元数据",
   "sidebar.tags": "标签",
 } as const;
+

@@ -57,9 +57,9 @@ export default {
   "costCacheWrite": "缓存写",
   "costCacheRead": "缓存读",
   "modelNotInPricing": "模型不在计价表中",
-  "tokensOnly": "仅令牌",
+  "tokensOnly": "仅词元",
   "mainVsSubCost": "主会话与子代理花费对比",
-  "tokenMix": "令牌构成（堆叠）",
+  "tokenMix": "词元构成（堆叠）",
   "liveTailingThis": "正在实时跟踪此会话",
   "live": "实时",
 
@@ -122,3 +122,5 @@ export default {
   "hoursAgo": "{{count}} 小时前",
   "daysAgo": "{{count}} 天前",
 } as const;
+
+

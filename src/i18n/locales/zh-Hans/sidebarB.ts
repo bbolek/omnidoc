@@ -47,14 +47,14 @@ export default {
   "pushTitle": "推送本地提交（git push）",
   "push": "推送",
   "openDiff": "打开差异",
-  "discardChanges": "丢弃更改",
+  "discardChanges": "放弃更改",
   "unstage": "取消暂存",
   "stage": "暂存",
   "commitMessagePlaceholder": "提交信息（Ctrl+Enter 提交）",
   "amendLastCommit": "修改上一次提交",
   "amendCommit": "修改提交",
   "commit": "提交",
-  "commitCreated": "提交已创建",
+  "commitCreated": "已创建提交",
   "noCommitsYet": "暂无提交",
   "loadMore": "加载更多",
   "loadingFiles": "正在加载文件…",
@@ -91,4 +91,6 @@ export default {
   "lineNumber": "第 {{line}} 行",
   "frontmatter": "元数据",
 } as const;
+
+
 

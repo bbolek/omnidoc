@@ -4,7 +4,7 @@ export default {
 
   "shortcuts.title": "键盘快捷键",
   "shortcuts.presentation": "演示",
-  "shortcuts.other": "其它",
+  "shortcuts.other": "其他",
   "shortcuts.nextSlide": "下一页幻灯片",
   "shortcuts.previousSlide": "上一页幻灯片",
   "shortcuts.firstSlide": "第一页",
@@ -13,7 +13,7 @@ export default {
 
   "themeEditor.editTheme": "编辑主题",
   "themeEditor.createTheme": "创建主题",
-  "themeEditor.modifyTokens": "在下方修改令牌值",
+  "themeEditor.modifyTokens": "在下方修改 Token 值",
   "themeEditor.customizeColors": "自定义颜色，创建你自己的主题",
   "themeEditor.importJson": "导入 JSON",
   "themeEditor.exportJson": "导出 JSON",
@@ -26,8 +26,8 @@ export default {
   "themeEditor.startFrom": "起始主题",
   "themeEditor.copyBaseTheme": "复制一个基础主题…",
   "themeEditor.placeholder": "我的主题",
-  "themeEditor.tokenGroups": "令牌分组",
-  "themeEditor.groupTokens": "{{group}} 令牌",
+  "themeEditor.tokenGroups": "Token 分组",
+  "themeEditor.groupTokens": "{{group}} Token",
   "themeEditor.cancel": "取消",
   "themeEditor.saving": "保存中…",
   "themeEditor.updateTheme": "更新主题",
@@ -48,7 +48,7 @@ export default {
   "themeEditor.group.titlebar": "标题栏",
   "themeEditor.group.statusBar": "状态栏",
   "themeEditor.group.syntax": "语法",
-  "themeEditor.group.searchMisc": "搜索与其它",
+  "themeEditor.group.searchMisc": "搜索与其他",
 
   "themeEditor.token.mainBackground": "主背景",
   "themeEditor.token.subtleBackground": "次要背景",
@@ -85,3 +85,8 @@ export default {
   "themeEditor.token.currentSearchMatch": "当前搜索匹配",
   "themeEditor.token.scrollbarThumb": "滚动条滑块",
 } as const;
+
+
+
+
+
