@@ -1,81 +1,62 @@
-name: Release
+name: release
+
+# Builds native installers for all three desktop platforms and attaches them
+# to a GitHub Release.
+#
+# Triggers:
+#   - push a tag matching v* (e.g. `git tag v0.1.0 && git push origin v0.1.0`)
+#   - manual run via the Actions tab (workflow_dispatch)
 
 on:
+  workflow_dispatch:
   push:
     tags:
-      - "v*"
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
-  release:
-    permissions:
-      contents: write
+  build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - os: macos-latest
-            target: x86_64-apple-darwin
-          - os: macos-latest
-            target: aarch64-apple-darwin
-
-    runs-on: ${{ matrix.os }}
-
+          # Apple Silicon Macs by default; add '--target universal-apple-darwin'
+          # here if Intel + ARM universal binaries are desired (slower).
+          - platform: macos-latest
+            args: ''
+          - platform: ubuntu-24.04
+            args: ''
+          - platform: windows-latest
+            args: ''
+    runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      # Cache Rust build artifacts to speed up subsequent runs (~5–10 min saved)
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
 
       - name: Install Linux system dependencies
-        if: matrix.os == 'ubuntu-22.04'
+        if: matrix.platform == 'ubuntu-24.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - name: Install frontend dependencies
-        run: npm ci
+      - name: Read app version from tauri.conf.json
+        id: ver
+        shell: bash
+        run: echo "version=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Build and publish
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Omnidoc ${{ github.ref_name }}"
-          releaseBody: |
-            ## What's new
-            See commit history for changes in this release.
-
-            ## Downloads
-            Pick the installer for your platform from the assets below.
-
-            | Platform | File |
-            |----------|------|
-            | Windows  | `.msi` (recommended) or `.exe` (NSIS) |
-            | macOS Intel | `.dmg` (x86_64) |
-            | macOS Apple Silicon | `.dmg` (aarch64) |
-            | Linux | `.AppImage` (portable) or `.deb` (Debian/Ubuntu) |
-          releaseDraft: true
-          prerelease: false
-          target: ${{ matrix.target }}
-          args: --target ${{ matrix.target }}
+          tagName: v${{ steps.ver.outputs.version }}
+          releaseName: Omnidoc v${{ steps.ver.outputs.version }}
+          releaseBody: Cross-platform desktop builds (macOS / Linux / Windows) produced automatically from this tag.
+          args: ${{ matrix.args }}
