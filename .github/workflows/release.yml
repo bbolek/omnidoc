@@ -3,129 +3,79 @@ name: Release
 on:
   push:
     tags:
-      - 
-"v*"
+      - "v*"
 
 jobs:
   release:
     permissions:
-     
- contents: write
+      contents: write
     strategy:
-      fail-fas
-t: false
+      fail-fast: false
       matrix:
         include:
-     
-     - os: ubuntu-22.04
-            target: x
-86_64-unknown-linux-gnu
-          - os: windo
-ws-latest
-            target: x86_64-pc-windo
-ws-msvc
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
           - os: macos-latest
-        
-    target: x86_64-apple-darwin
-          - o
-s: macos-latest
-            target: aarch64-a
-pple-darwin
+            target: x86_64-apple-darwin
+          - os: macos-latest
+            target: aarch64-apple-darwin
 
     runs-on: ${{ matrix.os }}
 
- 
-   steps:
+    steps:
       - uses: actions/checkout@v4
 
-
       - uses: actions/setup-node@v4
-        w
-ith:
+        with:
           node-version: 20
-          cac
-he: npm
+          cache: npm
 
-      - uses: dtolnay/rust-toolchain
-@stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ 
-matrix.target }}
+          targets: ${{ matrix.target }}
 
-      # Cache Rust build ar
-tifacts to speed up subsequent runs (~5–10 
-min saved)
-      - uses: Swatinem/rust-cache@
-v2
+      # Cache Rust build artifacts to speed up subsequent runs (~5–10 min saved)
+      - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-ta
-uri
+          workspaces: src-tauri
 
-      - name: Install Linux system depen
-dencies
-        if: matrix.os == 'ubuntu-22.0
-4'
+      - name: Install Linux system dependencies
+        if: matrix.os == 'ubuntu-22.04'
         run: |
-          sudo apt-get upda
-te
+          sudo apt-get update
           sudo apt-get install -y \
-      
-      libwebkit2gtk-4.1-dev \
-            lib
-gtk-3-dev \
-            libayatana-appindicat
-or3-dev \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
             librsvg2-dev \
-        
-    patchelf
+            patchelf
 
-      - name: Install frontend 
-dependencies
+      - name: Install frontend dependencies
         run: npm ci
 
-      - nam
-e: Build and publish
-        uses: tauri-apps
-/tauri-action@v0
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
         env:
-          GITHU
-B_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        
-with:
-          tagName: ${{ github.ref_name 
-}}
-          releaseName: "Omnidoc ${{ github
-.ref_name }}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Omnidoc ${{ github.ref_name }}"
           releaseBody: |
-      
-      ## What's new
-            See commit hi
-story for changes in this release.
+            ## What's new
+            See commit history for changes in this release.
 
-         
-   ## Downloads
-            Pick the installe
-r for your platform from the assets below.
+            ## Downloads
+            Pick the installer for your platform from the assets below.
 
- 
-           | Platform | File |
-            |-
----------|------|
-            | Windows  | `.
-msi` (recommended) or `.exe` (NSIS) |
-       
-     | macOS Intel | `.dmg` (x86_64) |
-      
-      | macOS Apple Silicon | `.dmg` (aarch64
-) |
-            | Linux | `.AppImage` (portab
-le) or `.deb` (Debian/Ubuntu) |
-          rel
-easeDraft: true
+            | Platform | File |
+            |----------|------|
+            | Windows  | `.msi` (recommended) or `.exe` (NSIS) |
+            | macOS Intel | `.dmg` (x86_64) |
+            | macOS Apple Silicon | `.dmg` (aarch64) |
+            | Linux | `.AppImage` (portable) or `.deb` (Debian/Ubuntu) |
+          releaseDraft: true
           prerelease: false
- 
-         target: ${{ matrix.target }}
-       
-   args: --target ${{ matrix.target }}
-
-
+          target: ${{ matrix.target }}
+          args: --target ${{ matrix.target }}
